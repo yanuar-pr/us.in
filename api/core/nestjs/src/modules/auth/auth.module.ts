@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthController } from './controller/auth.controller';
+import { AccessTokenInterceptor } from './interceptors/access-token.interceptor';
+import { AuthService } from './services/auth.service';
+import { CookieRuntimeService } from './services/cookie.runtime.service';
+import { JwtRuntimeService } from './services/jwt-runtime.service';
+import { JwtRuntimeModule } from './services/jwt-runtime.module';
+import { UsersRepository } from '../users/users.repository';
+import { UserCredentialsRepository } from '../users/user-credentials.repository';
+import { UserEntity } from '../users/entities/user.entity';
+import { UserCredentialEntity } from '../users/entities/user-credential.entity';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([UserEntity, UserCredentialEntity]),
+    JwtRuntimeModule,
+    JwtModule.registerAsync({
+      imports: [JwtRuntimeModule],
+      inject: [JwtRuntimeService],
+      useFactory: (jwtRuntime: JwtRuntimeService) => ({
+        secret: jwtRuntime.getSecret(),
+        signOptions: {
+          expiresIn: jwtRuntime.getExpiresIn(),
+        },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [
+    AuthService,
+    UsersRepository,
+    UserCredentialsRepository,
+    CookieRuntimeService,
+    AccessTokenInterceptor,
+  ],
+})
+export class AuthModule {}

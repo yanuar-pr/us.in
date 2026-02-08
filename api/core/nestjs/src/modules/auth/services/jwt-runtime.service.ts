@@ -1,0 +1,22 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { StringValue } from 'ms';
+
+@Injectable()
+export class JwtRuntimeService {
+  private readonly expiresIn: StringValue;
+  private readonly secret: string;
+
+  constructor(config: ConfigService) {
+    this.expiresIn = config.get<StringValue>('jwt.expiresIn')!;
+    this.secret = config.get<string>('jwt.secret')!;
+  }
+
+  getExpiresIn(): StringValue {
+    return this.expiresIn;
+  }
+
+  getSecret(): string {
+    return this.secret;
+  }
+}
