@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from './password-hasher.interface';
 import { BcryptHasher } from './bcrypt.hasher';
 import { Argon2IdHasher } from './argon2id.hasher';
-import { PASSWORD_ALGORITHMS, PASSWORD_ERRORS } from './constants/password.constants';
+import { PASSWORD_DEFAULT_ALGORITHM, PASSWORD_ERRORS } from './constants/password.constants';
 
 @Injectable()
 export class PasswordHasherService {
@@ -15,5 +15,9 @@ export class PasswordHasherService {
     }
 
     return hasher;
+  }
+
+  getDefault(): PasswordHasher {
+    return this.hashers.find((h) => h.name === PASSWORD_DEFAULT_ALGORITHM)!;
   }
 }

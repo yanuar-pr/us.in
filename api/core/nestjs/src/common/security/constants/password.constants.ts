@@ -1,3 +1,5 @@
+export const PASSWORD_DEFAULT_ALGORITHM = 'argon2id';
+
 export const PASSWORD_ALGORITHMS = {
   BCRYPT: 'bcrypt',
   ARGON2ID: 'argon2id',

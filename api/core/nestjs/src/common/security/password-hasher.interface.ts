@@ -11,7 +11,7 @@
  * No registration or mutation logic is implemented in v1.
  */
 export interface PasswordHasher {
-  readonly name: 'bcrypt' | 'argon2id';
+  readonly name: string;
 
   hash(plain: string): Promise<string>;
   verify(hash: string, plain: string): Promise<boolean>;

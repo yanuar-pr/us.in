@@ -51,4 +51,8 @@ export class AuthService {
       },
     };
   }
+
+  async hashPasswordForNewUser(password: string): Promise<string> {
+    return this.passwordHasherService.getDefault().hash(password);
+  }
 }
