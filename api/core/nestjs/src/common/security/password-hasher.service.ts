@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from './password-hasher.interface';
 import { BcryptHasher } from './bcrypt.hasher';
 import { Argon2IdHasher } from './argon2id.hasher';
+import { PASSWORD_ALGORITHMS, PASSWORD_ERRORS } from './constants/password.constants';
 
 @Injectable()
 export class PasswordHasherService {
@@ -10,7 +11,7 @@ export class PasswordHasherService {
   getByHash(hash: string): PasswordHasher {
     const hasher = this.hashers.find((h) => h.supports(hash));
     if (!hasher) {
-      throw new Error('Unsupported password hash algorithm');
+      throw new Error(PASSWORD_ERRORS.UNSUPPORTED_HASH_FORMAT);
     }
 
     return hasher;
