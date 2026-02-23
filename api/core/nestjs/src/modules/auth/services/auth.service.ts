@@ -1,10 +1,10 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
 import { UsersRepository } from '../../users/users.repository';
 import { UserCredentialsRepository } from '../../users/user-credentials.repository';
-import { AUTH_CONSTANTS, AUTH_ERRORS } from './../auth.constants';
+import { AUTH_ERRORS } from './../auth.constants';
 import { LoginResult } from '../interfaces/login-result.interface';
+import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 
 @Injectable()
 export class AuthService {
@@ -12,6 +12,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
     private readonly UserCredentialsRepository: UserCredentialsRepository,
+    private readonly passwordHasherService: PasswordHasherService,
   ) {}
 
   async login(username: string, password: string): Promise<LoginResult> {
@@ -27,13 +28,11 @@ export class AuthService {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
-    if (credential.password_algo !== AUTH_CONSTANTS.PASSWORD_ALGO_BCRYPT) {
-      throw new UnauthorizedException(AUTH_ERRORS.UNSUPPORTED_PASSWORD_ALGORITHM);
-    }
+    const hasher = this.passwordHasherService.getByHash(credential.password_hash);
 
-    const passwordValid = await bcrypt.compare(password, credential.password_hash);
+    const valid = await hasher.verify(credential.password_hash, password);
 
-    if (!passwordValid) {
+    if (!valid) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 

@@ -11,6 +11,7 @@ import { UsersRepository } from '../users/users.repository';
 import { UserCredentialsRepository } from '../users/user-credentials.repository';
 import { UserEntity } from '../users/entities/user.entity';
 import { UserCredentialEntity } from '../users/entities/user-credential.entity';
+import { SecurityModule } from '../../common/security/security.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { UserCredentialEntity } from '../users/entities/user-credential.entity';
         },
       }),
     }),
+    SecurityModule,
   ],
   controllers: [AuthController],
   providers: [
