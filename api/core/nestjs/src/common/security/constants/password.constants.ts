@@ -15,9 +15,10 @@ export const PASSWORD_HASH_OPTIONS = {
     saltRounds: 10,
   },
   argon2id: {
-    memoryCost: 19456, // ~19 MB
-    timeCost: 2,
-    parallelism: 1,
+    // RFC 9106 second recommended option
+    memoryCost: 65536, // 64 MiB
+    timeCost: 3,
+    parallelism: 1, // Node API practical setting
   },
 } as const;
 
