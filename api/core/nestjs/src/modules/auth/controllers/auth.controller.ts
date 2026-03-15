@@ -1,6 +1,6 @@
 import { Controller, Post, Body, UseInterceptors, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
-import { LoginRequestDto } from '../dto/login.request.dto';
+import { LoginRequestDto } from '../dtos/login.request.dto';
 import { AccessTokenInterceptor } from '../interceptors/access-token.interceptor';
 import { LoginResult } from '../interfaces/login-result.interface';
 

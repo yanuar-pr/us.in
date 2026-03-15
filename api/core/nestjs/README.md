@@ -191,6 +191,37 @@ npm install
 npm run start:dev
 ```
 
+## Health check
+
+The service exposes a lightweight health endpoint used to verify that the application is running.
+
+```
+GET /health
+```
+
+Example request:
+
+```
+http://localhost:3000/health
+```
+
+Example response:
+
+```json
+{
+  "data": {
+    "status": "ok"
+  }
+}
+```
+
+This endpoint is intentionally simple and is commonly used by:
+
+- local development checks
+- CI pipelines
+- load balancers
+- monitoring systems
+
 ## Build
 
 ```bash

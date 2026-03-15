@@ -26,7 +26,7 @@ describe('Auth', () => {
   });
 
   it(`POST ${ENDPOINT} - success`, async () => {
-    const response = await request(httpServer)
+    const res = await request(httpServer)
       .post(ENDPOINT)
       .send({
         username: VALID_USERNAME,
@@ -35,15 +35,15 @@ describe('Auth', () => {
       .expect(HttpStatus.OK);
 
     // ---- Body contract ----
-    expect(response.body).toMatchObject({
+    expect(res.body).toMatchObject({
       displayName: EXPECTED_DISPLAY_NAME,
     });
 
     // ---- Cookie contract ----
-    expect(typeof response.headers).toBe('object');
-    expect(response.headers).not.toBeNull();
+    expect(typeof res.headers).toBe('object');
+    expect(res.headers).not.toBeNull();
 
-    const rawSetCookie: unknown = response.headers['set-cookie'];
+    const rawSetCookie: unknown = res.headers['set-cookie'];
     expect(Array.isArray(rawSetCookie)).toBe(true);
 
     if (!Array.isArray(rawSetCookie)) {
@@ -58,7 +58,7 @@ describe('Auth', () => {
   });
 
   it(`POST ${ENDPOINT} - wrong password`, async () => {
-    const response = await request(httpServer)
+    const res = await request(httpServer)
       .post(ENDPOINT)
       .send({
         username: VALID_USERNAME,
@@ -67,7 +67,7 @@ describe('Auth', () => {
       .expect(HttpStatus.UNAUTHORIZED);
 
     // ---- Error contract ----
-    expect(response.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
-    expect(response.body).toHaveProperty('message');
+    expect(res.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
+    expect(res.body).toHaveProperty('message');
   });
 });

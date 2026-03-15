@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthController } from './controller/auth.controller';
+import { AuthController } from './controllers/auth.controller';
 import { AccessTokenInterceptor } from './interceptors/access-token.interceptor';
 import { AuthService } from './services/auth.service';
 import { CookieRuntimeService } from './services/cookie.runtime.service';
