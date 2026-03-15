@@ -11,7 +11,7 @@ export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
-    private readonly UserCredentialsRepository: UserCredentialsRepository,
+    private readonly userCredentialsRepository: UserCredentialsRepository,
     private readonly passwordHasherService: PasswordHasherService,
   ) {}
 
@@ -22,7 +22,7 @@ export class AuthService {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
     }
 
-    const credential = await this.UserCredentialsRepository.findOneByUserId(user.id);
+    const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
 
     if (!credential) {
       throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
