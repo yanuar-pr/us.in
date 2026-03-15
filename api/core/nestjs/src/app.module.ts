@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module';
 import { authConfig } from './config/auth.config';
 import { resolveDbType } from './config/database.config';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
   imports: [
@@ -27,6 +28,8 @@ import { resolveDbType } from './config/database.config';
     }),
 
     AuthModule,
+
+    HealthModule,
   ],
 
   controllers: [],
