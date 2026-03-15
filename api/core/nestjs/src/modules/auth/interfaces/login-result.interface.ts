@@ -1,4 +1,4 @@
-import { LoginResponseDto } from '../dto/login.response.dto';
+import { LoginResponseDto } from '../dtos/login.response.dto';
 
 export interface LoginResult {
   token: string;
