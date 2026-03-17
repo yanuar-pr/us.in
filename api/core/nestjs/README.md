@@ -179,6 +179,16 @@ The `db` directory contains schema design artifacts and database-specific implem
 
 # Running Locally
 
+## Environment configuration
+
+Create a local environment file from the example configuration:
+
+```bash
+cp .env.example .env
+```
+
+Adjust values if necessary for your local database environment.
+
 ## Install dependencies
 
 ```bash
