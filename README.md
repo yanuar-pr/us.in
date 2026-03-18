@@ -139,16 +139,40 @@ db/core/mysql/init/
   seed.sql
 ```
 
-Initialize the database using the scripts above.
+**Windows (Command Prompt)**
 
-Example:
+1. Navigate to the schema directory:
+
+   ```cmd
+   cd db\core\mysql\init\schema
+   ```
+
+2. Start MySQL:
+
+   ```cmd
+   mysql -h 127.0.0.1 -u root -p
+   ```
+
+3. Run schema initialization:
+
+   ```sql
+   source install.sql;
+   ```
+
+4. Run seed script:
+
+   ```sql
+   source ../seed.sql;
+   ```
+
+**Linux / macOS / WSL (bash)**
+
+Run directly from project root:
 
 ```bash
-mysql -u root -p < db/core/mysql/init/schema_install.sql
-mysql -u root -p < db/core/mysql/init/seed.sql
+mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/schema/install.sql
+mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/seed.sql
 ```
-
-These scripts create the base tables and seed data required by the authentication service.
 
 ## 2. Backend Service
 
