@@ -100,6 +100,9 @@ Example:
 
 ```
 schema/
+  database.sql
+  install.sql
+
   tables/
     users.sql
     user_credentials.sql
