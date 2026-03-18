@@ -131,7 +131,11 @@ Current files:
 
 ```
 db/core/mysql/init/
-  schema_install.sql
+  schema/
+    install.sql
+    database.sql
+    tables/
+    constraints/
   seed.sql
 ```
 
