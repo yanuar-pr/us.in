@@ -1,0 +1,58 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { UsersRepository } from '../../users/users.repository';
+import { UserCredentialsRepository } from '../../users/user-credentials.repository';
+import { AUTH_ERRORS } from './../auth.constants';
+import { LoginResult } from '../interfaces/login-result.interface';
+import { PasswordHasherService } from '../../../common/security/password-hasher.service';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly usersRepository: UsersRepository,
+    private readonly userCredentialsRepository: UserCredentialsRepository,
+    private readonly passwordHasherService: PasswordHasherService,
+  ) {}
+
+  async login(username: string, password: string): Promise<LoginResult> {
+    const user = await this.usersRepository.findOneByUsername(username);
+
+    if (!user) {
+      throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
+    }
+
+    const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
+
+    if (!credential) {
+      throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
+    }
+
+    const hasher = this.passwordHasherService.getByHash(credential.password_hash);
+
+    const valid = await hasher.verify(credential.password_hash, password);
+
+    if (!valid) {
+      throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
+    }
+
+    const payload = {
+      sub: user.id,
+      username: user.username,
+    };
+
+    const token = await this.jwtService.signAsync(payload);
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        displayName: user.display_name,
+      },
+    };
+  }
+
+  async hashPasswordForNewUser(password: string): Promise<string> {
+    return this.passwordHasherService.getDefault().hash(password);
+  }
+}

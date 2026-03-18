@@ -6,11 +6,27 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- test
-- secret-detection
+  - test
+  - secret-detection
+
 variables:
   SECRET_DETECTION_ENABLED: 'true'
+
+# Backend app tests
+test_nestjs:
+  stage: test
+  image: node:20
+  script:
+    - cd api/core/nestjs
+    - npm ci
+    - npm run test
+  rules:
+    - changes:
+        - api/core/nestjs/**/*
+
+# Secret detection (global)
 secret_detection:
   stage: secret-detection
+
 include:
-- template: Security/Secret-Detection.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
