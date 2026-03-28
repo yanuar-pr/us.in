@@ -16,10 +16,10 @@ export const authConfig = (): AuthConfig => {
   const secure = process.env.COOKIE_SECURE === 'true';
 
   // jwt
-  const expiresIn = process.env.JWT_ACCESS_TOKEN_EXPIRES_IN;
+  const accessTokenExpiresIn = process.env.JWT_ACCESS_TOKEN_EXPIRES_IN;
   const secret = process.env.JWT_SECRET;
 
-  if (!expiresIn) {
+  if (!accessTokenExpiresIn) {
     throw new Error('JWT expires-in is not configured.');
   }
 
@@ -27,7 +27,7 @@ export const authConfig = (): AuthConfig => {
     throw new Error('JWT secret is not configured.');
   }
 
-  if (!ms(expiresIn as StringValue)) {
+  if (!ms(accessTokenExpiresIn as StringValue)) {
     throw new Error('JWT expires-in is invalid.');
   }
 
@@ -36,7 +36,7 @@ export const authConfig = (): AuthConfig => {
       secure,
     },
     jwt: {
-      expiresIn: expiresIn as StringValue,
+      expiresIn: accessTokenExpiresIn as StringValue,
       secret,
     },
   };
