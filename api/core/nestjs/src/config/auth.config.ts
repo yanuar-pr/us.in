@@ -16,7 +16,7 @@ export const authConfig = (): AuthConfig => {
   const secure = process.env.COOKIE_SECURE === 'true';
 
   // jwt
-  const expiresIn = process.env.JWT_EXPIRES_IN;
+  const expiresIn = process.env.JWT_ACCESS_TOKEN_EXPIRES_IN;
   const secret = process.env.JWT_SECRET;
 
   if (!expiresIn) {
