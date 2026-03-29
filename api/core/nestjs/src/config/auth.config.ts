@@ -14,17 +14,25 @@ export interface AuthConfig {
   };
 }
 
+function parseDuration(name: string, value: string): StringValue {
+  if (ms(value as StringValue) === undefined) {
+    throw new Error(`${name} is invalid.`);
+  }
+
+  return value as StringValue;
+}
+
 export const authConfig = (): AuthConfig => {
   // cookie
   const secure = getEnv('COOKIE_SECURE') === 'true';
 
-  // jwt
-  const accessTokenExpiresIn = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
-  const secret = getEnv('JWT_SECRET');
+  const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
+  const accessTokenExpiresIn = parseDuration(
+    'JWT_ACCESS_TOKEN_EXPIRES_IN',
+    accessTokenExpiresInRaw,
+  );
 
-  if (!ms(accessTokenExpiresIn as StringValue)) {
-    throw new Error('JWT expires-in is invalid.');
-  }
+  const secret = getEnv('JWT_SECRET');
 
   return {
     cookie: {
@@ -32,7 +40,7 @@ export const authConfig = (): AuthConfig => {
     },
     jwt: {
       accessToken: {
-        expiresIn: accessTokenExpiresIn as StringValue,
+        expiresIn: accessTokenExpiresIn,
       },
       secret,
     },
