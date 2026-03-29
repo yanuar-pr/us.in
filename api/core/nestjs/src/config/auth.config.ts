@@ -1,5 +1,6 @@
 import ms from 'ms';
 import type { StringValue } from 'ms';
+import { toBoolean } from 'src/common/config/config.helper';
 import { getEnv } from 'src/common/env/env.helper';
 
 export interface AuthConfig {
@@ -24,7 +25,7 @@ function parseDuration(name: string, value: string): StringValue {
 
 export const authConfig = (): AuthConfig => {
   // cookie
-  const secure = getEnv('COOKIE_SECURE') === 'true';
+  const secure = toBoolean(getEnv('COOKIE_SECURE'));
 
   const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
   const accessTokenExpiresIn = parseDuration(
