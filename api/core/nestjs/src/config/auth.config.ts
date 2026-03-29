@@ -1,7 +1,7 @@
 import ms from 'ms';
 import type { StringValue } from 'ms';
-import { toBoolean } from 'src/common/config/config.helper';
-import { getEnv } from 'src/common/env/env.helper';
+import { toBoolean } from '../common/config/config.helper';
+import { getEnv } from '../common/env/env.helper';
 
 export interface AuthConfig {
   cookie: {
