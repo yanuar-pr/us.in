@@ -1,0 +1,1 @@
+export type EnvKey = 'COOKIE_SECURE' | 'JWT_SECRET' | 'JWT_ACCESS_TOKEN_EXPIRES_IN';
