@@ -5,7 +5,7 @@ export type SupportedDbType = 'mysql' | 'postgres';
 
 export interface DatabaseConfig {
   db: {
-    type: string;
+    type: SupportedDbType;
     host: string;
     port: number;
     username: string;
@@ -17,7 +17,7 @@ export interface DatabaseConfig {
 export const databaseConfig = (): DatabaseConfig => {
   return {
     db: {
-      type: getEnv('DB_TYPE'),
+      type: resolveDbType(getEnv('DB_TYPE')),
       host: getEnv('DB_HOST'),
       port: toNumber('DB_PORT', getEnv('DB_PORT')),
       username: getEnv('DB_USERNAME'),
@@ -27,7 +27,7 @@ export const databaseConfig = (): DatabaseConfig => {
   };
 };
 
-export function resolveDbType(type?: string): SupportedDbType {
+function resolveDbType(type?: string): SupportedDbType {
   if (type === 'postgres') return 'postgres';
   return 'mysql';
 }

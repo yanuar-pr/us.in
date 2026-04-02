@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module';
 import { authConfig } from './config/auth.config';
-import { DatabaseConfig, databaseConfig, resolveDbType } from './config/database.config';
+import { DatabaseConfig, databaseConfig } from './config/database.config';
 import { HealthModule } from './modules/health/health.module';
 import { appConfig } from './config/app.config';
 
@@ -20,7 +20,7 @@ import { appConfig } from './config/app.config';
         const db = config.getOrThrow<DatabaseConfig['db']>('db');
 
         return {
-          type: resolveDbType(db.type),
+          type: db.type,
           host: db.host,
           port: db.port,
           username: db.username,
