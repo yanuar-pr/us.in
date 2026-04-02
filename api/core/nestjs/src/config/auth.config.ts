@@ -1,5 +1,7 @@
 import ms from 'ms';
 import type { StringValue } from 'ms';
+import { toBoolean } from '../common/config/config.helper';
+import { getEnv } from '../common/env/env.helper';
 
 export interface AuthConfig {
   cookie: {
@@ -13,25 +15,25 @@ export interface AuthConfig {
   };
 }
 
+function parseDuration(name: string, value: string): StringValue {
+  if (ms(value as StringValue) === undefined) {
+    throw new Error(`${name} is invalid.`);
+  }
+
+  return value as StringValue;
+}
+
 export const authConfig = (): AuthConfig => {
   // cookie
-  const secure = process.env.COOKIE_SECURE === 'true';
+  const secure = toBoolean(getEnv('COOKIE_SECURE'));
 
-  // jwt
-  const accessTokenExpiresIn = process.env.JWT_ACCESS_TOKEN_EXPIRES_IN;
-  const secret = process.env.JWT_SECRET;
+  const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
+  const accessTokenExpiresIn = parseDuration(
+    'JWT_ACCESS_TOKEN_EXPIRES_IN',
+    accessTokenExpiresInRaw,
+  );
 
-  if (!accessTokenExpiresIn) {
-    throw new Error('JWT expires-in is not configured.');
-  }
-
-  if (!secret) {
-    throw new Error('JWT secret is not configured.');
-  }
-
-  if (!ms(accessTokenExpiresIn as StringValue)) {
-    throw new Error('JWT expires-in is invalid.');
-  }
+  const secret = getEnv('JWT_SECRET');
 
   return {
     cookie: {
@@ -39,7 +41,7 @@ export const authConfig = (): AuthConfig => {
     },
     jwt: {
       accessToken: {
-        expiresIn: accessTokenExpiresIn as StringValue,
+        expiresIn: accessTokenExpiresIn,
       },
       secret,
     },
