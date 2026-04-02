@@ -14,7 +14,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ApiResponseInterceptor());
 
   const config = app.get(ConfigService);
-  const port = config.get<number>('port')!;
+  const port = config.getOrThrow<number>('port');
   await app.listen(port);
 }
 void bootstrap();

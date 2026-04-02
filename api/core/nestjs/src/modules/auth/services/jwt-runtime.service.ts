@@ -8,8 +8,8 @@ export class JwtRuntimeService {
   private readonly secret: string;
 
   constructor(config: ConfigService) {
-    this.expiresIn = config.get<StringValue>('jwt.accessToken.expiresIn')!;
-    this.secret = config.get<string>('jwt.secret')!;
+    this.expiresIn = config.getOrThrow<StringValue>('jwt.accessToken.expiresIn');
+    this.secret = config.getOrThrow<string>('jwt.secret');
   }
 
   getExpiresIn(): StringValue {
