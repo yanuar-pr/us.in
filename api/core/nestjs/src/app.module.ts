@@ -5,12 +5,13 @@ import { AuthModule } from './modules/auth/auth.module';
 import { authConfig } from './config/auth.config';
 import { resolveDbType } from './config/database.config';
 import { HealthModule } from './modules/health/health.module';
+import { appConfig } from './config/app.config';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [authConfig],
+      load: [authConfig, appConfig],
     }),
 
     TypeOrmModule.forRootAsync({
