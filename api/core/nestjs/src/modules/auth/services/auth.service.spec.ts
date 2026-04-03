@@ -19,6 +19,7 @@ describe('AuthService', () => {
   let usersRepository: jest.Mocked<UsersRepository>;
   let credentialsRepository: jest.Mocked<UserCredentialsRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
+  let jwtRuntime: jest.Mocked<JwtRuntimeService>;
 
   const VALID_USERNAME = 'tom';
   const VALID_PASSWORD = 'tom';
@@ -73,6 +74,7 @@ describe('AuthService', () => {
     usersRepository = module.get(UsersRepository);
     credentialsRepository = module.get(UserCredentialsRepository);
     passwordHasherService = module.get(PasswordHasherService);
+    jwtRuntime = module.get(JwtRuntimeService);
   });
 
   afterEach(() => {
@@ -81,6 +83,9 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should login successfully with valid credentials', async () => {
+      const getExpiresInSpy = jest.spyOn(jwtRuntime, 'getExpiresIn');
+      const getSecretSpy = jest.spyOn(jwtRuntime, 'getSecret');
+
       usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
 
       credentialsRepository.findOneByUserId.mockResolvedValue(
@@ -117,6 +122,9 @@ describe('AuthService', () => {
           secret: 'test-secret',
         }),
       );
+
+      expect(getExpiresInSpy).toHaveBeenCalled();
+      expect(getSecretSpy).toHaveBeenCalled();
     });
 
     it('should throw when user not found', async () => {
