@@ -6,7 +6,7 @@ export class CookieRuntimeService {
   private readonly secure: boolean;
 
   constructor(config: ConfigService) {
-    this.secure = config.getOrThrow<boolean>('auth.cookie.secure');
+    this.secure = config.getOrThrow<boolean>('cookie.secure');
   }
 
   isSecure(): boolean {
