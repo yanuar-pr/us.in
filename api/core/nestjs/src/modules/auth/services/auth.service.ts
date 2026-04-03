@@ -5,6 +5,7 @@ import { UserCredentialsRepository } from '../../users/user-credentials.reposito
 import { AUTH_ERRORS } from './../auth.constants';
 import { LoginResult } from '../interfaces/login-result.interface';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
+import { JwtRuntimeService } from './jwt-runtime.service';
 
 @Injectable()
 export class AuthService {
@@ -13,6 +14,7 @@ export class AuthService {
     private readonly usersRepository: UsersRepository,
     private readonly userCredentialsRepository: UserCredentialsRepository,
     private readonly passwordHasherService: PasswordHasherService,
+    private readonly jwtRuntime: JwtRuntimeService,
   ) {}
 
   async login(username: string, password: string): Promise<LoginResult> {
@@ -41,7 +43,12 @@ export class AuthService {
       username: user.username,
     };
 
-    const token = await this.jwtService.signAsync(payload);
+    const accessTokenOptions = {
+      expiresIn: this.jwtRuntime.getExpiresIn(),
+      secret: this.jwtRuntime.getSecret(),
+    };
+
+    const token = await this.jwtService.signAsync(payload, accessTokenOptions);
 
     return {
       token,
