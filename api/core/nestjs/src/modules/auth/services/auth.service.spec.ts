@@ -10,6 +10,7 @@ import { AUTH_ERRORS } from '../auth.constants';
 import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
+import { JwtRuntimeService } from './jwt-runtime.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -56,6 +57,13 @@ describe('AuthService', () => {
             getDefault: jest.fn(),
           },
         },
+        {
+          provide: JwtRuntimeService,
+          useValue: {
+            getExpiresIn: jest.fn().mockReturnValue('15m'),
+            getSecret: jest.fn().mockReturnValue('test-secret'),
+          },
+        },
       ],
     }).compile();
 
@@ -99,10 +107,16 @@ describe('AuthService', () => {
       });
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(jwtService.signAsync).toHaveBeenCalledWith({
-        sub: 1,
-        username: 'tom',
-      });
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        {
+          sub: 1,
+          username: 'tom',
+        },
+        expect.objectContaining({
+          expiresIn: '15m',
+          secret: 'test-secret',
+        }),
+      );
     });
 
     it('should throw when user not found', async () => {
