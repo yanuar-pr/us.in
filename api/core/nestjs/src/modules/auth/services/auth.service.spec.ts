@@ -10,6 +10,7 @@ import { AUTH_ERRORS } from '../auth.constants';
 import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
+import { JwtRuntimeService } from './jwt-runtime.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -18,6 +19,7 @@ describe('AuthService', () => {
   let usersRepository: jest.Mocked<UsersRepository>;
   let credentialsRepository: jest.Mocked<UserCredentialsRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
+  let jwtRuntime: jest.Mocked<JwtRuntimeService>;
 
   const VALID_USERNAME = 'tom';
   const VALID_PASSWORD = 'tom';
@@ -56,6 +58,13 @@ describe('AuthService', () => {
             getDefault: jest.fn(),
           },
         },
+        {
+          provide: JwtRuntimeService,
+          useValue: {
+            getExpiresIn: jest.fn().mockReturnValue('15m'),
+            getSecret: jest.fn().mockReturnValue('test-secret'),
+          },
+        },
       ],
     }).compile();
 
@@ -65,6 +74,7 @@ describe('AuthService', () => {
     usersRepository = module.get(UsersRepository);
     credentialsRepository = module.get(UserCredentialsRepository);
     passwordHasherService = module.get(PasswordHasherService);
+    jwtRuntime = module.get(JwtRuntimeService);
   });
 
   afterEach(() => {
@@ -73,6 +83,9 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should login successfully with valid credentials', async () => {
+      const getExpiresInSpy = jest.spyOn(jwtRuntime, 'getExpiresIn');
+      const getSecretSpy = jest.spyOn(jwtRuntime, 'getSecret');
+
       usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
 
       credentialsRepository.findOneByUserId.mockResolvedValue(
@@ -99,10 +112,19 @@ describe('AuthService', () => {
       });
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(jwtService.signAsync).toHaveBeenCalledWith({
-        sub: 1,
-        username: 'tom',
-      });
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        {
+          sub: 1,
+          username: 'tom',
+        },
+        expect.objectContaining({
+          expiresIn: '15m',
+          secret: 'test-secret',
+        }),
+      );
+
+      expect(getExpiresInSpy).toHaveBeenCalled();
+      expect(getSecretSpy).toHaveBeenCalled();
     });
 
     it('should throw when user not found', async () => {
