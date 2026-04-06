@@ -6,6 +6,8 @@ import { AUTH_ERRORS } from './../auth.constants';
 import { LoginResult } from '../interfaces/login-result.interface';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { JwtRuntimeService } from './jwt-runtime.service';
+import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { MeResponse } from '../interfaces/me-response.interface';
 
 @Injectable()
 export class AuthService {
@@ -56,6 +58,17 @@ export class AuthService {
         id: user.id,
         displayName: user.display_name,
       },
+    };
+  }
+
+  getMe(payload: JwtPayload): MeResponse {
+    const { sub, username, iat, exp } = payload;
+
+    return {
+      id: sub,
+      username,
+      issuedAt: iat,
+      expiresAt: exp,
     };
   }
 
