@@ -1,0 +1,27 @@
+import { Injectable } from '@nestjs/common';
+import { PassportStrategy } from '@nestjs/passport';
+import { Strategy, StrategyOptionsWithoutRequest } from 'passport-jwt';
+
+import { JwtRuntimeService } from '../services/jwt-runtime.service';
+import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { extractJwt } from '../utils/jwt-extractor.util';
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
+  constructor(private readonly jwtRuntime: JwtRuntimeService) {
+    const options: StrategyOptionsWithoutRequest = {
+      jwtFromRequest: extractJwt(),
+      ignoreExpiration: false,
+      secretOrKey: jwtRuntime.getSecret(),
+      passReqToCallback: false,
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    super(options);
+  }
+
+  validate(payload: JwtPayload): JwtPayload {
+    // No DB call — just pass through
+    return payload;
+  }
+}
