@@ -2,10 +2,18 @@ import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
+import { JwtService } from '@nestjs/jwt';
+import { createTestModule } from '../../helpers/test-module';
+import { JwtPayload } from '../../../src/modules/auth/interfaces/jwt-payload.interface';
+import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
+import ms from 'ms';
 
 describe('Auth Login', () => {
   let app: INestApplication;
   let httpServer: Server;
+  let jwtService: JwtService;
+  let jwtRuntimeService: JwtRuntimeService;
 
   // Seed based records
   const VALID_USERNAME = 'tom';
@@ -17,8 +25,12 @@ describe('Auth Login', () => {
   const ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
-    app = await createTestApp();
+    const moduleRef = await createTestModule();
+    app = await createTestApp(moduleRef);
     httpServer = app.getHttpServer() as Server;
+
+    jwtService = moduleRef.get(JwtService);
+    jwtRuntimeService = moduleRef.get(JwtRuntimeService);
   });
 
   afterAll(async () => {
@@ -52,9 +64,33 @@ describe('Auth Login', () => {
 
     const setCookie = rawSetCookie as string[];
 
-    const authCookie = setCookie.find((c) => c.startsWith('access_token='));
+    const authCookie = setCookie.find((c) => c.startsWith(`${AUTH_CONSTANTS.COOKIE_NAME}=`));
     expect(authCookie).toBeDefined();
     expect(authCookie).toContain('HttpOnly');
+
+    // ---- Extract token ----
+    const token = authCookie!.split(';')[0].split('=')[1];
+    expect(token).toBeDefined();
+
+    // ---- Decode token ----
+    const decoded = jwtService.decode<unknown>(token);
+
+    expect(decoded).not.toBeNull();
+    expect(typeof decoded).toBe('object');
+    expect(decoded).toHaveProperty('iat');
+    expect(decoded).toHaveProperty('exp');
+
+    const payload = decoded as JwtPayload;
+    expect(payload.iat).toBeDefined();
+    expect(payload.exp).toBeDefined();
+
+    // ---- TTL validation (config correctness) ----
+    const ttl = (payload.exp as number) - (payload.iat as number);
+
+    const expiresIn = jwtRuntimeService.getExpiresIn();
+    const expectedTtl = ms(expiresIn) / 1000;
+
+    expect(ttl).toBe(expectedTtl);
   });
 
   it(`POST ${ENDPOINT} - wrong password`, async () => {
