@@ -1,11 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { createTestModule } from './test-module';
+import { TestingModule } from '@nestjs/testing';
 
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await createTestModule();
+export async function createTestApp(moduleRef?: TestingModule): Promise<INestApplication> {
+  const module = moduleRef ?? (await createTestModule());
 
-  const app = moduleRef.createNestApplication();
+  const app = module.createNestApplication();
   await app.init();
 
   return app;
