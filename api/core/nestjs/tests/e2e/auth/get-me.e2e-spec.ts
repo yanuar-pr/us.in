@@ -3,12 +3,10 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
-import { TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
 
 describe('Auth GetMe', () => {
-  let moduleRef: TestingModule;
   let app: INestApplication;
   let httpServer: Server;
   let jwtService: JwtService;
@@ -16,7 +14,7 @@ describe('Auth GetMe', () => {
   const ENDPOINT = '/auth/me';
 
   beforeAll(async () => {
-    moduleRef = await createTestModule();
+    const moduleRef = await createTestModule();
     app = await createTestApp(moduleRef);
     httpServer = app.getHttpServer() as Server;
 
