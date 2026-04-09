@@ -1,14 +1,14 @@
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { AppModule } from '../../src/app.module';
 import { DataSource } from 'typeorm';
+import { createTestModule } from './test-module';
+import { TestingModule } from '@nestjs/testing';
+import cookieParser from 'cookie-parser';
 
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
+export async function createTestApp(moduleRef?: TestingModule): Promise<INestApplication> {
+  const module = moduleRef ?? (await createTestModule());
 
-  const app = moduleRef.createNestApplication();
+  const app = module.createNestApplication();
+  app.use(cookieParser());
   await app.init();
 
   return app;

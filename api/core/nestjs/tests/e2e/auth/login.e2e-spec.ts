@@ -3,7 +3,7 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 
-describe('Auth', () => {
+describe('Auth Login', () => {
   let app: INestApplication;
   let httpServer: Server;
 
