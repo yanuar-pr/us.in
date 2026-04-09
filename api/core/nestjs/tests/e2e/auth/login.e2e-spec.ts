@@ -2,6 +2,7 @@ import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -52,7 +53,7 @@ describe('Auth Login', () => {
 
     const setCookie = rawSetCookie as string[];
 
-    const authCookie = setCookie.find((c) => c.startsWith('access_token='));
+    const authCookie = setCookie.find((c) => c.startsWith(`${AUTH_CONSTANTS.COOKIE_NAME}=`));
     expect(authCookie).toBeDefined();
     expect(authCookie).toContain('HttpOnly');
   });
