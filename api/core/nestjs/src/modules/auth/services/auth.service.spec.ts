@@ -11,6 +11,7 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
 import { JwtRuntimeService } from './jwt-runtime.service';
+import { JwtPayload } from '../interfaces/jwt-payload.interface';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -161,6 +162,26 @@ describe('AuthService', () => {
       await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
         new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS),
       );
+    });
+  });
+
+  describe('getMe', () => {
+    it('should map JwtPayload to MeResponse correctly', () => {
+      const payload: JwtPayload = {
+        sub: 1,
+        username: 'testuser',
+        iat: 1000,
+        exp: 2000,
+      };
+
+      const result = service.getMe(payload);
+
+      expect(result).toEqual({
+        id: 1,
+        username: 'testuser',
+        issuedAt: 1000,
+        expiresAt: 2000,
+      });
     });
   });
 });
