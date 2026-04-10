@@ -45,12 +45,7 @@ export class AuthService {
       username: user.username,
     };
 
-    const accessTokenOptions = {
-      expiresIn: this.jwtRuntime.getExpiresIn(),
-      secret: this.jwtRuntime.getSecret(),
-    };
-
-    const token = await this.jwtService.signAsync(payload, accessTokenOptions);
+    const token = await this.jwtService.signAsync(payload);
 
     return {
       token,
