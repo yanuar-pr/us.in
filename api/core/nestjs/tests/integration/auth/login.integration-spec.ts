@@ -1,10 +1,12 @@
 import { TestingModule } from '@nestjs/testing';
 import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
+import { JwtService } from '@nestjs/jwt';
 
 describe('AuthService Integration (MVP - Seed Based)', () => {
   let service: AuthService;
   let moduleRef: TestingModule;
+  let jwtService: JwtService;
 
   // Seed based records
   const VALID_USERNAME = 'tom';
@@ -15,6 +17,7 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
 
   beforeAll(async () => {
     moduleRef = await createTestModule();
+    jwtService = moduleRef.get(JwtService);
     service = moduleRef.get(AuthService);
   });
 
@@ -28,6 +31,16 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
     expect(result.user.id).toBeDefined();
     expect(result.user.displayName).toBe(EXPECTED_DISPLAY_NAME);
     expect(result.token).toBeDefined();
+
+    // ---- Decode token ----
+    const decoded = jwtService.decode<unknown>(result.token);
+
+    expect(decoded).not.toBeNull();
+    expect(typeof decoded).toBe('object');
+    expect(decoded).toHaveProperty('iat');
+    expect(decoded).toHaveProperty('exp');
+    expect(decoded).toHaveProperty('iss');
+    expect(decoded).toHaveProperty('aud');
   });
 
   it('should throw when password is wrong', async () => {
