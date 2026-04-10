@@ -12,6 +12,8 @@ export interface AuthConfig {
       expiresIn: StringValue;
     };
     secret: string;
+    issuer: string;
+    audience: string;
   };
 }
 
@@ -34,6 +36,8 @@ export const authConfig = (): AuthConfig => {
   );
 
   const secret = getEnv('JWT_SECRET');
+  const issuer = getEnv('JWT_ISSUER');
+  const audience = getEnv('JWT_AUDIENCE');
 
   return {
     cookie: {
@@ -44,6 +48,8 @@ export const authConfig = (): AuthConfig => {
         expiresIn: accessTokenExpiresIn,
       },
       secret,
+      issuer,
+      audience,
     },
   };
 };
