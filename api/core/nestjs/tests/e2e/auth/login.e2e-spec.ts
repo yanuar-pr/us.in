@@ -79,6 +79,12 @@ describe('Auth Login', () => {
     expect(typeof decoded).toBe('object');
     expect(decoded).toHaveProperty('iat');
     expect(decoded).toHaveProperty('exp');
+    expect(decoded).toHaveProperty('iss');
+    expect(decoded).toHaveProperty('aud');
+
+    const claims = decoded as Record<string, unknown>;
+    expect(claims['iss']).toBe(jwtRuntimeService.getIssuer());
+    expect(claims['aud']).toBe(jwtRuntimeService.getAudience());
 
     const payload = decoded as JwtPayload;
     expect(payload.iat).toBeDefined();
