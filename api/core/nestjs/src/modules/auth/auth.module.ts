@@ -28,6 +28,10 @@ import { JwtStrategy } from './strategies/jwt.strategy';
           issuer: jwtRuntime.getIssuer(),
           audience: jwtRuntime.getAudience(),
         },
+        verifyOptions: {
+          issuer: jwtRuntime.getIssuer(),
+          audience: jwtRuntime.getAudience(),
+        },
       }),
     }),
     SecurityModule,
