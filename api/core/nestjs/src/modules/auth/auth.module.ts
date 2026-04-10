@@ -25,6 +25,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
         secret: jwtRuntime.getSecret(),
         signOptions: {
           expiresIn: jwtRuntime.getExpiresIn(),
+          issuer: jwtRuntime.getIssuer(),
+          audience: jwtRuntime.getAudience(),
         },
       }),
     }),
