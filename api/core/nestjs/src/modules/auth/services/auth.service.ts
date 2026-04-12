@@ -45,10 +45,10 @@ export class AuthService {
       username: user.username,
     };
 
-    const token = await this.jwtService.signAsync(payload);
+    const accessToken = await this.jwtService.signAsync(payload);
 
     return {
-      token,
+      accessToken,
       user: {
         id: user.id,
         displayName: user.display_name,
