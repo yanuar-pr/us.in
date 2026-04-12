@@ -27,7 +27,7 @@ describe('Auth GetMe', () => {
 
   it(`GET ${ENDPOINT} - should return user info when token is valid`, async () => {
     const payload = {
-      sub: 1,
+      sub: '1',
       username: 'testuser',
     };
 
@@ -39,7 +39,7 @@ describe('Auth GetMe', () => {
       .expect(HttpStatus.OK);
 
     expect(res.body).toMatchObject({
-      id: 1,
+      id: '1',
       username: 'testuser',
     });
 
