@@ -1,4 +1,4 @@
 export class LoginResponseDto {
-  id: number;
+  id: string;
   displayName: string;
 }
