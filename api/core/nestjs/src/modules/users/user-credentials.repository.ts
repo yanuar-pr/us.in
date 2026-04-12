@@ -10,7 +10,7 @@ export class UserCredentialsRepository {
     private readonly repo: Repository<UserCredentialEntity>,
   ) {}
 
-  async findOneByUserId(userId: number): Promise<UserCredentialEntity | null> {
+  async findOneByUserId(userId: string): Promise<UserCredentialEntity | null> {
     return this.repo.findOneBy({
       user_id: userId,
     });
