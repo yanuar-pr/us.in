@@ -3,10 +3,10 @@ import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 @Entity({ name: 'user_credentials' })
 export class UserCredentialEntity {
   @PrimaryGeneratedColumn('increment', { type: 'bigint' })
-  id: number;
+  id: string;
 
   @Column({ type: 'bigint', unique: true })
-  user_id: number;
+  user_id: string;
 
   @Column({ length: 255 })
   password_hash: string;
