@@ -2,7 +2,6 @@ import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
-import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
 import { JwtPayload } from '../../../src/modules/auth/interfaces/jwt-payload.interface';
