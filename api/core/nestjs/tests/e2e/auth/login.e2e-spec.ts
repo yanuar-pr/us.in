@@ -47,9 +47,34 @@ describe('Auth Login', () => {
       .expect(HttpStatus.OK);
 
     // ---- Body contract ----
-    expect(res.body).toMatchObject({
-      displayName: EXPECTED_DISPLAY_NAME,
-    });
+    expect(res.body).toBeDefined();
+    expect(typeof res.body).toBe('object');
+
+    if (!res.body || typeof res.body !== 'object') {
+      return;
+    }
+
+    const body = res.body as Record<string, unknown>;
+
+    // accessToken
+    expect(body).toHaveProperty('accessToken');
+    expect(typeof body['accessToken']).toBe('string');
+
+    const accessToken = body['accessToken'] as string;
+    expect(accessToken.length).toBeGreaterThan(10);
+
+    // user
+    expect(body).toHaveProperty('user');
+    expect(typeof body['user']).toBe('object');
+
+    const user = body['user'] as Record<string, unknown>;
+
+    expect(user).toHaveProperty('id');
+    expect(typeof user['id']).toBe('string');
+
+    expect(user).toHaveProperty('displayName');
+    expect(typeof user['displayName']).toBe('string');
+    expect(user['displayName']).toBe(EXPECTED_DISPLAY_NAME);
 
     // ---- Cookie contract ----
     expect(typeof res.headers).toBe('object');
