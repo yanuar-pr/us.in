@@ -100,7 +100,7 @@ describe('AuthService', () => {
       const result = await service.login(VALID_USERNAME, VALID_PASSWORD);
 
       expect(result).toEqual({
-        token: 'mock-token',
+        accessToken: 'mock-token',
         user: {
           id: 1,
           displayName: 'Tom',

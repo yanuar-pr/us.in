@@ -8,6 +8,5 @@ export const AUTH_CONSTANTS = {
 
 export const AUTH_ERRORS = {
   INVALID_CREDENTIALS: 'Invalid username or password',
-  INVALID_LOGIN_RESPONSE: 'Invalid login response.',
   UNSUPPORTED_PASSWORD_ALGORITHM: 'Unsupported password algorithm',
 } as const;

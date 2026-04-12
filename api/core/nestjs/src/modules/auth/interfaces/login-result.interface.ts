@@ -1,6 +1,6 @@
 import { LoginResponseDto } from '../dtos/login.response.dto';
 
 export interface LoginResult {
-  token: string;
+  accessToken: string;
   user: LoginResponseDto;
 }

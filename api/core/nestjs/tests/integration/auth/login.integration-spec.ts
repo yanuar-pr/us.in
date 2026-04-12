@@ -30,10 +30,10 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
 
     expect(result.user.id).toBeDefined();
     expect(result.user.displayName).toBe(EXPECTED_DISPLAY_NAME);
-    expect(result.token).toBeDefined();
+    expect(result.accessToken).toBeDefined();
 
     // ---- Decode token ----
-    const decoded = jwtService.decode<unknown>(result.token);
+    const decoded = jwtService.decode<unknown>(result.accessToken);
 
     expect(decoded).not.toBeNull();
     expect(typeof decoded).toBe('object');

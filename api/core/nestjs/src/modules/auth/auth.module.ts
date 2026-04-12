@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthController } from './controllers/auth.controller';
-import { AccessTokenInterceptor } from './interceptors/access-token.interceptor';
 import { AuthService } from './services/auth.service';
 import { CookieRuntimeService } from './services/cookie.runtime.service';
 import { JwtRuntimeService } from './services/jwt-runtime.service';
@@ -42,7 +41,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     UsersRepository,
     UserCredentialsRepository,
     CookieRuntimeService,
-    AccessTokenInterceptor,
     JwtStrategy,
   ],
 })
