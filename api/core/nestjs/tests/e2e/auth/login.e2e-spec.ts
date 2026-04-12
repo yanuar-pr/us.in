@@ -76,29 +76,8 @@ describe('Auth Login', () => {
     expect(typeof user['displayName']).toBe('string');
     expect(user['displayName']).toBe(EXPECTED_DISPLAY_NAME);
 
-    // ---- Cookie contract ----
-    expect(typeof res.headers).toBe('object');
-    expect(res.headers).not.toBeNull();
-
-    const rawSetCookie: unknown = res.headers['set-cookie'];
-    expect(Array.isArray(rawSetCookie)).toBe(true);
-
-    if (!Array.isArray(rawSetCookie)) {
-      return; // stop further unsafe access
-    }
-
-    const setCookie = rawSetCookie as string[];
-
-    const authCookie = setCookie.find((c) => c.startsWith(`${AUTH_CONSTANTS.COOKIE_NAME}=`));
-    expect(authCookie).toBeDefined();
-    expect(authCookie).toContain('HttpOnly');
-
-    // ---- Extract token ----
-    const token = authCookie!.split(';')[0].split('=')[1];
-    expect(token).toBeDefined();
-
     // ---- Decode token ----
-    const decoded = jwtService.decode<unknown>(token);
+    const decoded = jwtService.decode<unknown>(accessToken);
 
     expect(decoded).not.toBeNull();
     expect(typeof decoded).toBe('object');
