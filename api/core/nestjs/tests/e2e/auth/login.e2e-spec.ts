@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
-import { JwtPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
+import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 
@@ -89,7 +89,7 @@ describe('Auth Login', () => {
     expect(claims['iss']).toBe(jwtRuntimeService.getIssuer());
     expect(claims['aud']).toBe(jwtRuntimeService.getAudience());
 
-    const payload = decoded as JwtPayload;
+    const payload = decoded as AccessTokenPayload;
     expect(payload.iat).toBeDefined();
     expect(payload.exp).toBeDefined();
 
