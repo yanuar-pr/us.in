@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     const options: StrategyOptionsWithoutRequest = {
       jwtFromRequest: extractJwt(),
       ignoreExpiration: false,
-      secretOrKey: jwtRuntime.getSecret(),
+      secretOrKey: jwtRuntime.getAccessSecret(),
       issuer: jwtRuntime.getIssuer(),
       audience: jwtRuntime.getAudience(),
       passReqToCallback: false,

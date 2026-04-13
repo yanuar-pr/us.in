@@ -23,7 +23,7 @@ export class JwtRuntimeService {
     return this.accessExpiresIn;
   }
 
-  getSecret(): string {
+  getAccessSecret(): string {
     return this.accessSecret;
   }
 
