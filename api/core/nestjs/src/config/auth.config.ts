@@ -33,7 +33,7 @@ export const authConfig = (): AuthConfig => {
   const accessTokenExpiresIn = parseDuration('JWT_ACCESS_EXPIRES_IN', accessTokenExpiresInRaw);
 
   const secret = getEnv('JWT_ACCESS_SECRET');
-  const issuer = getEnv('JWT_ISSUER');
+  const issuer = getEnv('JWT_ACCESS_ISSUER');
   const audience = getEnv('JWT_AUDIENCE');
 
   return {

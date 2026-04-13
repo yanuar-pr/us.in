@@ -2,7 +2,7 @@ export type EnvKey =
   | 'COOKIE_SECURE'
   | 'JWT_ACCESS_SECRET'
   | 'JWT_ACCESS_EXPIRES_IN'
-  | 'JWT_ISSUER'
+  | 'JWT_ACCESS_ISSUER'
   | 'JWT_AUDIENCE'
   | 'APP_PORT'
   | 'DB_TYPE'
