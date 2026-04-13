@@ -25,13 +25,13 @@ describe('AuthService', () => {
   const VALID_PASSWORD = 'tom';
 
   const MOCK_USER: Partial<UserEntity> = {
-    id: 1,
+    id: '1',
     username: 'tom',
     display_name: 'Tom',
   };
 
   const MOCK_CREDENTIAL: Partial<UserCredentialEntity> = {
-    user_id: 1,
+    user_id: '1',
     password_hash: 'hashed-password',
   };
 
@@ -102,14 +102,14 @@ describe('AuthService', () => {
       expect(result).toEqual({
         accessToken: 'mock-token',
         user: {
-          id: 1,
+          id: '1',
           displayName: 'Tom',
         },
       });
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(jwtService.signAsync).toHaveBeenCalledWith({
-        sub: 1,
+        sub: '1',
         username: 'tom',
       });
     });
