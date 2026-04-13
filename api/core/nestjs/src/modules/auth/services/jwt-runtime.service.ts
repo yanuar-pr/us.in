@@ -19,7 +19,7 @@ export class JwtRuntimeService {
 
   // Access
 
-  getExpiresIn(): StringValue {
+  getAccessExpiresIn(): StringValue {
     return this.accessExpiresIn;
   }
 

@@ -96,7 +96,7 @@ describe('Auth Login', () => {
     // ---- TTL validation (config correctness) ----
     const ttl = (payload.exp as number) - (payload.iat as number);
 
-    const expiresIn = jwtRuntimeService.getExpiresIn();
+    const expiresIn = jwtRuntimeService.getAccessExpiresIn();
     const expectedTtl = ms(expiresIn) / 1000;
 
     expect(ttl).toBe(expectedTtl);

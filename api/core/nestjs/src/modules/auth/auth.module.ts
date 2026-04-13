@@ -23,7 +23,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       useFactory: (jwtRuntime: JwtRuntimeService) => ({
         secret: jwtRuntime.getSecret(),
         signOptions: {
-          expiresIn: jwtRuntime.getExpiresIn(),
+          expiresIn: jwtRuntime.getAccessExpiresIn(),
           issuer: jwtRuntime.getIssuer(),
           audience: jwtRuntime.getAudience(),
         },

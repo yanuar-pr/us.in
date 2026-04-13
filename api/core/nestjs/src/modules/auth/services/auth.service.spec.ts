@@ -61,7 +61,7 @@ describe('AuthService', () => {
         {
           provide: JwtRuntimeService,
           useValue: {
-            getExpiresIn: jest.fn().mockReturnValue('15m'),
+            getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
             getSecret: jest.fn().mockReturnValue('test-secret'),
           },
         },
