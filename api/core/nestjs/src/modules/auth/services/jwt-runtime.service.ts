@@ -11,10 +11,10 @@ export class JwtRuntimeService {
 
   constructor(config: ConfigService) {
     // Access
-    this.accessExpiresIn = config.getOrThrow<StringValue>('jwt.accessToken.expiresIn');
-    this.accessSecret = config.getOrThrow<string>('jwt.accessToken.secret');
-    this.accessIssuer = config.getOrThrow<string>('jwt.accessToken.issuer');
-    this.accessAudience = config.getOrThrow<string>('jwt.accessToken.audience');
+    this.accessExpiresIn = config.getOrThrow<StringValue>('jwt.access.expiresIn');
+    this.accessSecret = config.getOrThrow<string>('jwt.access.secret');
+    this.accessIssuer = config.getOrThrow<string>('jwt.access.issuer');
+    this.accessAudience = config.getOrThrow<string>('jwt.access.audience');
   }
 
   // Access

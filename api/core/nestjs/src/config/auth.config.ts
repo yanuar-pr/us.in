@@ -8,7 +8,7 @@ export interface AuthConfig {
     secure: boolean;
   };
   jwt: {
-    accessToken: {
+    access: {
       secret: string;
       expiresIn: StringValue;
       issuer: string;
@@ -44,7 +44,7 @@ export const authConfig = (): AuthConfig => {
       secure,
     },
     jwt: {
-      accessToken: {
+      access: {
         secret,
         expiresIn: accessTokenExpiresIn,
         issuer,
