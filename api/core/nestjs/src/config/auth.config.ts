@@ -9,8 +9,12 @@ export interface AuthConfig {
   };
   jwt: {
     accessToken: {
+      secret: string;
       expiresIn: StringValue;
+      issuer: string;
+      audience: string;
     };
+    // DEPRECATED
     secret: string;
     issuer: string;
     audience: string;
@@ -45,8 +49,12 @@ export const authConfig = (): AuthConfig => {
     },
     jwt: {
       accessToken: {
+        secret,
         expiresIn: accessTokenExpiresIn,
+        issuer,
+        audience,
       },
+      // DEPRECATED
       secret,
       issuer,
       audience,
