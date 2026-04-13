@@ -14,10 +14,6 @@ export interface AuthConfig {
       issuer: string;
       audience: string;
     };
-    // DEPRECATED
-    secret: string;
-    issuer: string;
-    audience: string;
   };
 }
 
@@ -54,10 +50,6 @@ export const authConfig = (): AuthConfig => {
         issuer,
         audience,
       },
-      // DEPRECATED
-      secret,
-      issuer,
-      audience,
     },
   };
 };
