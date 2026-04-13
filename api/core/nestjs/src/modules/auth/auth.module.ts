@@ -25,11 +25,11 @@ import { JwtStrategy } from './strategies/jwt.strategy';
         signOptions: {
           expiresIn: jwtRuntime.getAccessExpiresIn(),
           issuer: jwtRuntime.getAccessIssuer(),
-          audience: jwtRuntime.getAudience(),
+          audience: jwtRuntime.getAccessAudience(),
         },
         verifyOptions: {
           issuer: jwtRuntime.getAccessIssuer(),
-          audience: jwtRuntime.getAudience(),
+          audience: jwtRuntime.getAccessAudience(),
         },
       }),
     }),

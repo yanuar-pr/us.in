@@ -14,7 +14,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       ignoreExpiration: false,
       secretOrKey: jwtRuntime.getAccessSecret(),
       issuer: jwtRuntime.getAccessIssuer(),
-      audience: jwtRuntime.getAudience(),
+      audience: jwtRuntime.getAccessAudience(),
       passReqToCallback: false,
     };
 

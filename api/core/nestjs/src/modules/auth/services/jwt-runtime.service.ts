@@ -31,7 +31,7 @@ export class JwtRuntimeService {
     return this.accessIssuer;
   }
 
-  getAudience(): string {
+  getAccessAudience(): string {
     return this.accessAudience;
   }
 }
