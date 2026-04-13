@@ -4,31 +4,34 @@ import type { StringValue } from 'ms';
 
 @Injectable()
 export class JwtRuntimeService {
-  private readonly expiresIn: StringValue;
-  private readonly secret: string;
-  private readonly issuer: string;
-  private readonly audience: string;
+  private readonly accessExpiresIn: StringValue;
+  private readonly accessSecret: string;
+  private readonly accessIssuer: string;
+  private readonly accessAudience: string;
 
   constructor(config: ConfigService) {
-    this.expiresIn = config.getOrThrow<StringValue>('jwt.accessToken.expiresIn');
-    this.secret = config.getOrThrow<string>('jwt.accessToken.secret');
-    this.issuer = config.getOrThrow<string>('jwt.accessToken.issuer');
-    this.audience = config.getOrThrow<string>('jwt.accessToken.audience');
+    // Access
+    this.accessExpiresIn = config.getOrThrow<StringValue>('jwt.accessToken.expiresIn');
+    this.accessSecret = config.getOrThrow<string>('jwt.accessToken.secret');
+    this.accessIssuer = config.getOrThrow<string>('jwt.accessToken.issuer');
+    this.accessAudience = config.getOrThrow<string>('jwt.accessToken.audience');
   }
 
+  // Access
+
   getExpiresIn(): StringValue {
-    return this.expiresIn;
+    return this.accessExpiresIn;
   }
 
   getSecret(): string {
-    return this.secret;
+    return this.accessSecret;
   }
 
   getIssuer(): string {
-    return this.issuer;
+    return this.accessIssuer;
   }
 
   getAudience(): string {
-    return this.audience;
+    return this.accessAudience;
   }
 }
