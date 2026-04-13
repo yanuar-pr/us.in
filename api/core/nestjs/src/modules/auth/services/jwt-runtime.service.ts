@@ -11,9 +11,9 @@ export class JwtRuntimeService {
 
   constructor(config: ConfigService) {
     this.expiresIn = config.getOrThrow<StringValue>('jwt.accessToken.expiresIn');
-    this.secret = config.getOrThrow<string>('jwt.secret');
-    this.issuer = config.getOrThrow<string>('jwt.issuer');
-    this.audience = config.getOrThrow<string>('jwt.audience');
+    this.secret = config.getOrThrow<string>('jwt.accessToken.secret');
+    this.issuer = config.getOrThrow<string>('jwt.accessToken.issuer');
+    this.audience = config.getOrThrow<string>('jwt.accessToken.audience');
   }
 
   getExpiresIn(): StringValue {
