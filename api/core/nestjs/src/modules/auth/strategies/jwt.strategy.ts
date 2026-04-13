@@ -13,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       jwtFromRequest: extractJwt(),
       ignoreExpiration: false,
       secretOrKey: jwtRuntime.getAccessSecret(),
-      issuer: jwtRuntime.getIssuer(),
+      issuer: jwtRuntime.getAccessIssuer(),
       audience: jwtRuntime.getAudience(),
       passReqToCallback: false,
     };

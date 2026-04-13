@@ -24,11 +24,11 @@ import { JwtStrategy } from './strategies/jwt.strategy';
         secret: jwtRuntime.getAccessSecret(),
         signOptions: {
           expiresIn: jwtRuntime.getAccessExpiresIn(),
-          issuer: jwtRuntime.getIssuer(),
+          issuer: jwtRuntime.getAccessIssuer(),
           audience: jwtRuntime.getAudience(),
         },
         verifyOptions: {
-          issuer: jwtRuntime.getIssuer(),
+          issuer: jwtRuntime.getAccessIssuer(),
           audience: jwtRuntime.getAudience(),
         },
       }),

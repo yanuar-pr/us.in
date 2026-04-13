@@ -27,7 +27,7 @@ export class JwtRuntimeService {
     return this.accessSecret;
   }
 
-  getIssuer(): string {
+  getAccessIssuer(): string {
     return this.accessIssuer;
   }
 

@@ -86,7 +86,7 @@ describe('Auth Login', () => {
     expect(decoded).toHaveProperty('aud');
 
     const claims = decoded as Record<string, unknown>;
-    expect(claims['iss']).toBe(jwtRuntimeService.getIssuer());
+    expect(claims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
     expect(claims['aud']).toBe(jwtRuntimeService.getAudience());
 
     const payload = decoded as AccessTokenPayload;
