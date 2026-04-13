@@ -29,11 +29,8 @@ export const authConfig = (): AuthConfig => {
   // cookie
   const secure = toBoolean(getEnv('COOKIE_SECURE'));
 
-  const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
-  const accessTokenExpiresIn = parseDuration(
-    'JWT_ACCESS_TOKEN_EXPIRES_IN',
-    accessTokenExpiresInRaw,
-  );
+  const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_EXPIRES_IN');
+  const accessTokenExpiresIn = parseDuration('JWT_ACCESS_EXPIRES_IN', accessTokenExpiresInRaw);
 
   const secret = getEnv('JWT_SECRET');
   const issuer = getEnv('JWT_ISSUER');
