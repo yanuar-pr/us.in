@@ -5,7 +5,7 @@ import { UserCredentialsRepository } from '../../users/user-credentials.reposito
 import { AUTH_ERRORS } from './../auth.constants';
 import { LoginResult } from '../interfaces/login-result.interface';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { JwtPayload } from '../interfaces/access-token-payload.interface';
 import { MeResponse } from '../interfaces/me-response.interface';
 
 @Injectable()

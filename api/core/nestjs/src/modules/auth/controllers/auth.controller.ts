@@ -3,7 +3,7 @@ import { AuthService } from '../services/auth.service';
 import { LoginRequestDto } from '../dtos/login.request.dto';
 import { LoginResult } from '../interfaces/login-result.interface';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { JwtPayload } from '../interfaces/access-token-payload.interface';
 import type { MeResponse } from '../interfaces/me-response.interface';
 
 @Controller('auth')

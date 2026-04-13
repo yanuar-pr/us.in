@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
-import { JwtPayload } from '../../../src/modules/auth/interfaces/jwt-payload.interface';
+import { JwtPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 

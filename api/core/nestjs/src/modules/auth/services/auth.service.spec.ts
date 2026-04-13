@@ -11,7 +11,7 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
 import { JwtRuntimeService } from './jwt-runtime.service';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { JwtPayload } from '../interfaces/access-token-payload.interface';
 
 describe('AuthService', () => {
   let service: AuthService;

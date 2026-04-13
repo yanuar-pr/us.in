@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, StrategyOptionsWithoutRequest } from 'passport-jwt';
 
 import { JwtRuntimeService } from '../services/jwt-runtime.service';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { JwtPayload } from '../interfaces/access-token-payload.interface';
 import { extractJwt } from '../utils/jwt-extractor.util';
 
 @Injectable()
