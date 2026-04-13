@@ -3,7 +3,7 @@ export type EnvKey =
   | 'JWT_ACCESS_SECRET'
   | 'JWT_ACCESS_EXPIRES_IN'
   | 'JWT_ACCESS_ISSUER'
-  | 'JWT_AUDIENCE'
+  | 'JWT_ACCESS_AUDIENCE'
   | 'APP_PORT'
   | 'DB_TYPE'
   | 'DB_HOST'

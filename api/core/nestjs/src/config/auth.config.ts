@@ -34,7 +34,7 @@ export const authConfig = (): AuthConfig => {
 
   const secret = getEnv('JWT_ACCESS_SECRET');
   const issuer = getEnv('JWT_ACCESS_ISSUER');
-  const audience = getEnv('JWT_AUDIENCE');
+  const audience = getEnv('JWT_ACCESS_AUDIENCE');
 
   return {
     cookie: {
