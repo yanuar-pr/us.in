@@ -1,4 +1,4 @@
-export interface JwtPayload {
+export interface AccessTokenPayload {
   sub: number;
   username: string;
   iat?: number;

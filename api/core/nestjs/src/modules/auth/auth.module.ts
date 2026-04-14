@@ -21,15 +21,15 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       imports: [JwtRuntimeModule],
       inject: [JwtRuntimeService],
       useFactory: (jwtRuntime: JwtRuntimeService) => ({
-        secret: jwtRuntime.getSecret(),
+        secret: jwtRuntime.getAccessSecret(),
         signOptions: {
-          expiresIn: jwtRuntime.getExpiresIn(),
-          issuer: jwtRuntime.getIssuer(),
-          audience: jwtRuntime.getAudience(),
+          expiresIn: jwtRuntime.getAccessExpiresIn(),
+          issuer: jwtRuntime.getAccessIssuer(),
+          audience: jwtRuntime.getAccessAudience(),
         },
         verifyOptions: {
-          issuer: jwtRuntime.getIssuer(),
-          audience: jwtRuntime.getAudience(),
+          issuer: jwtRuntime.getAccessIssuer(),
+          audience: jwtRuntime.getAccessAudience(),
         },
       }),
     }),

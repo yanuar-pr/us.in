@@ -8,12 +8,12 @@ export interface AuthConfig {
     secure: boolean;
   };
   jwt: {
-    accessToken: {
+    access: {
+      secret: string;
       expiresIn: StringValue;
+      issuer: string;
+      audience: string;
     };
-    secret: string;
-    issuer: string;
-    audience: string;
   };
 }
 
@@ -29,27 +29,24 @@ export const authConfig = (): AuthConfig => {
   // cookie
   const secure = toBoolean(getEnv('COOKIE_SECURE'));
 
-  const accessTokenExpiresInRaw = getEnv('JWT_ACCESS_TOKEN_EXPIRES_IN');
-  const accessTokenExpiresIn = parseDuration(
-    'JWT_ACCESS_TOKEN_EXPIRES_IN',
-    accessTokenExpiresInRaw,
-  );
+  const accessExpiresInRaw = getEnv('JWT_ACCESS_EXPIRES_IN');
+  const accessExpiresIn = parseDuration('JWT_ACCESS_EXPIRES_IN', accessExpiresInRaw);
 
-  const secret = getEnv('JWT_SECRET');
-  const issuer = getEnv('JWT_ISSUER');
-  const audience = getEnv('JWT_AUDIENCE');
+  const accessSecret = getEnv('JWT_ACCESS_SECRET');
+  const accessIssuer = getEnv('JWT_ACCESS_ISSUER');
+  const accessAudience = getEnv('JWT_ACCESS_AUDIENCE');
 
   return {
     cookie: {
       secure,
     },
     jwt: {
-      accessToken: {
-        expiresIn: accessTokenExpiresIn,
+      access: {
+        secret: accessSecret,
+        expiresIn: accessExpiresIn,
+        issuer: accessIssuer,
+        audience: accessAudience,
       },
-      secret,
-      issuer,
-      audience,
     },
   };
 };

@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
-import { JwtPayload } from '../../../src/modules/auth/interfaces/jwt-payload.interface';
+import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 
@@ -86,17 +86,17 @@ describe('Auth Login', () => {
     expect(decoded).toHaveProperty('aud');
 
     const claims = decoded as Record<string, unknown>;
-    expect(claims['iss']).toBe(jwtRuntimeService.getIssuer());
-    expect(claims['aud']).toBe(jwtRuntimeService.getAudience());
+    expect(claims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
+    expect(claims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
-    const payload = decoded as JwtPayload;
+    const payload = decoded as AccessTokenPayload;
     expect(payload.iat).toBeDefined();
     expect(payload.exp).toBeDefined();
 
     // ---- TTL validation (config correctness) ----
     const ttl = (payload.exp as number) - (payload.iat as number);
 
-    const expiresIn = jwtRuntimeService.getExpiresIn();
+    const expiresIn = jwtRuntimeService.getAccessExpiresIn();
     const expectedTtl = ms(expiresIn) / 1000;
 
     expect(ttl).toBe(expectedTtl);

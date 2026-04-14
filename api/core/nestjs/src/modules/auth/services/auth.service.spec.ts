@@ -11,7 +11,7 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
 import { JwtRuntimeService } from './jwt-runtime.service';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -61,8 +61,8 @@ describe('AuthService', () => {
         {
           provide: JwtRuntimeService,
           useValue: {
-            getExpiresIn: jest.fn().mockReturnValue('15m'),
-            getSecret: jest.fn().mockReturnValue('test-secret'),
+            getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
+            getAccessSecret: jest.fn().mockReturnValue('test-secret'),
           },
         },
       ],
@@ -153,7 +153,7 @@ describe('AuthService', () => {
 
   describe('getMe', () => {
     it('should map JwtPayload to MeResponse correctly', () => {
-      const payload: JwtPayload = {
+      const payload: AccessTokenPayload = {
         sub: 1,
         username: 'testuser',
         iat: 1000,
