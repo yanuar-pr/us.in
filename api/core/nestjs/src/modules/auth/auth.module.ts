@@ -11,7 +11,7 @@ import { UserCredentialsRepository } from '../users/user-credentials.repository'
 import { UserEntity } from '../users/entities/user.entity';
 import { UserCredentialEntity } from '../users/entities/user-credential.entity';
 import { SecurityModule } from '../../common/security/security.module';
-import { JwtStrategy } from './strategies/jwt.strategy';
+import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 
 @Module({
   imports: [
@@ -41,7 +41,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     UsersRepository,
     UserCredentialsRepository,
     CookieRuntimeService,
-    JwtStrategy,
+    JwtAccessStrategy,
   ],
 })
 export class AuthModule {}

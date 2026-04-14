@@ -4,13 +4,13 @@ import { Strategy, StrategyOptionsWithoutRequest } from 'passport-jwt';
 
 import { JwtRuntimeService } from '../services/jwt-runtime.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
-import { extractJwt } from '../utils/jwt-extractor.util';
+import { extractAccessToken } from '../utils/jwt-access-token-extractor.util';
 
 @Injectable()
-export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
+export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') {
   constructor(private readonly jwtRuntime: JwtRuntimeService) {
     const options: StrategyOptionsWithoutRequest = {
-      jwtFromRequest: extractJwt(),
+      jwtFromRequest: extractAccessToken(),
       ignoreExpiration: false,
       secretOrKey: jwtRuntime.getAccessSecret(),
       issuer: jwtRuntime.getAccessIssuer(),
