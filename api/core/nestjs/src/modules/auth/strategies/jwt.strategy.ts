@@ -18,7 +18,6 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       passReqToCallback: false,
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     super(options);
   }
 
