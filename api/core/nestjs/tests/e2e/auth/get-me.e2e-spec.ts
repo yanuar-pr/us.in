@@ -11,7 +11,12 @@ describe('Auth GetMe', () => {
   let httpServer: Server;
   // let jwtService: JwtService;
 
+  // Seed based records
+  const VALID_USERNAME = 'tom';
+  const VALID_PASSWORD = 'tom';
+
   const ENDPOINT = '/auth/me';
+  const LOGIN_ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
     const moduleRef = await createTestModule();
@@ -26,6 +31,18 @@ describe('Auth GetMe', () => {
   });
 
   it(`GET ${ENDPOINT} - should return user info when token is valid`, async () => {
+    // ---- Login to get real token ----
+    const loginRes = await request(httpServer)
+      .post(LOGIN_ENDPOINT)
+      .send({
+        username: VALID_USERNAME,
+        password: VALID_PASSWORD,
+      })
+      .expect(HttpStatus.OK);
+
+    const loginBody = loginRes.body as Record<string, unknown>;
+    const accessToken = loginBody['accessToken'] as string;
+
     // const payload = {
     //   sub: '1',
     //   username: 'testuser',
