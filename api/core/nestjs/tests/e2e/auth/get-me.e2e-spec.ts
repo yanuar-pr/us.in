@@ -3,13 +3,11 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
-// import { JwtService } from '@nestjs/jwt';
 import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
   let httpServer: Server;
-  // let jwtService: JwtService;
 
   // Seed based records
   const VALID_USERNAME = 'tom';
@@ -22,8 +20,6 @@ describe('Auth GetMe', () => {
     const moduleRef = await createTestModule();
     app = await createTestApp(moduleRef);
     httpServer = app.getHttpServer() as Server;
-
-    // jwtService = moduleRef.get(JwtService);
   });
 
   afterAll(async () => {
@@ -67,22 +63,6 @@ describe('Auth GetMe', () => {
 
     expect(typeof user['username']).toBe('string');
     expect(user['username']).toBe(VALID_USERNAME);
-
-    // const payload = {
-    //   sub: '1',
-    //   username: 'testuser',
-    // };
-    // const token = jwtService.sign(payload);
-    // const res = await request(httpServer)
-    //   .get(ENDPOINT)
-    //   .set('Cookie', [`${AUTH_CONSTANTS.COOKIE_NAME}=${token}`])
-    //   .expect(HttpStatus.OK);
-    // expect(res.body).toMatchObject({
-    //   id: '1',
-    //   username: 'testuser',
-    // });
-    // expect(res.body).toHaveProperty('issuedAt');
-    // expect(res.body).toHaveProperty('expiresAt');
   });
 
   it(`GET ${ENDPOINT} - should return unauthorized when token is missing`, async () => {
