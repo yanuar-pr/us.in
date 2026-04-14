@@ -57,6 +57,17 @@ describe('Auth GetMe', () => {
       return;
     }
 
+    // user
+    const user = res.body as Record<string, unknown>;
+
+    expect(user).toHaveProperty('id');
+    expect(user).toHaveProperty('username');
+    expect(user).toHaveProperty('issuedAt');
+    expect(user).toHaveProperty('expiresAt');
+
+    expect(typeof user['username']).toBe('string');
+    expect(user['username']).toBe(VALID_USERNAME);
+
     // const payload = {
     //   sub: '1',
     //   username: 'testuser',
