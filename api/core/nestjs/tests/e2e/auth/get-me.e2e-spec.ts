@@ -43,6 +43,20 @@ describe('Auth GetMe', () => {
     const loginBody = loginRes.body as Record<string, unknown>;
     const accessToken = loginBody['accessToken'] as string;
 
+    // ---- Call protected endpoint with Authorization header ----
+    const res = await request(httpServer)
+      .get(ENDPOINT)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(HttpStatus.OK);
+
+    // body
+    expect(res.body).toBeDefined();
+    expect(typeof res.body).toBe('object');
+
+    if (!res.body || typeof res.body !== 'object') {
+      return;
+    }
+
     // const payload = {
     //   sub: '1',
     //   username: 'testuser',
