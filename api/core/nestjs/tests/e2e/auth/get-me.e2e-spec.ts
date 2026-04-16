@@ -3,7 +3,6 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
-import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
 import { getData } from '../../helpers/http/assert-response';
 
 describe('Auth GetMe', () => {
@@ -65,7 +64,7 @@ describe('Auth GetMe', () => {
   it(`GET ${ENDPOINT} - should return unauthorized when token is invalid`, async () => {
     await request(httpServer)
       .get(ENDPOINT)
-      .set('Cookie', [`${AUTH_CONSTANTS.COOKIE_NAME}=invalid.token.here`])
+      .set('Authorization', 'Bearer invalid.token.here')
       .expect(HttpStatus.UNAUTHORIZED);
   });
 });
