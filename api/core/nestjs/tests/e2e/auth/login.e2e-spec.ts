@@ -8,6 +8,7 @@ import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 import { getData } from '../../helpers/http/assert-response';
+import { USERS } from '../../fixtures/users';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -15,13 +16,7 @@ describe('Auth Login', () => {
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
 
-  // Seed based records
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
-  const EXPECTED_DISPLAY_NAME = 'Tom';
-
-  const INVALID_PASSWORD = 'wrong-password';
-
+  const tom = USERS.TOM;
   const ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
@@ -41,8 +36,8 @@ describe('Auth Login', () => {
     const res = await request(httpServer)
       .post(ENDPOINT)
       .send({
-        username: VALID_USERNAME,
-        password: VALID_PASSWORD,
+        username: tom.username,
+        password: tom.password,
       })
       .expect(HttpStatus.OK);
 
@@ -60,7 +55,7 @@ describe('Auth Login', () => {
 
     expect(user).toHaveProperty('displayName');
     expect(typeof user['displayName']).toBe('string');
-    expect(user['displayName']).toBe(EXPECTED_DISPLAY_NAME);
+    expect(user['displayName']).toBe(tom.displayName);
 
     // ---- Decode token ----
     const decoded = jwtService.decode<unknown>(accessToken);
@@ -93,8 +88,8 @@ describe('Auth Login', () => {
     const res = await request(httpServer)
       .post(ENDPOINT)
       .send({
-        username: VALID_USERNAME,
-        password: INVALID_PASSWORD,
+        username: tom.username,
+        password: 'wrong-password',
       })
       .expect(HttpStatus.UNAUTHORIZED);
 
