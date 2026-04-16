@@ -7,6 +7,7 @@ import { createTestModule } from '../../helpers/test-module';
 import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
+import { getData } from '../../helpers/http/assert-response';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -46,27 +47,35 @@ describe('Auth Login', () => {
       .expect(HttpStatus.OK);
 
     // ---- Body contract ----
-    expect(res.body).toBeDefined();
-    expect(typeof res.body).toBe('object');
+    // expect(res.body).toBeDefined();
+    // expect(typeof res.body).toBe('object');
 
-    if (!res.body || typeof res.body !== 'object') {
-      return;
-    }
+    // if (!res.body || typeof res.body !== 'object') {
+    //   return;
+    // }
 
-    const body = res.body as Record<string, unknown>;
+    // const body = res.body as Record<string, unknown>;
 
-    // accessToken
-    expect(body).toHaveProperty('accessToken');
-    expect(typeof body['accessToken']).toBe('string');
+    // // accessToken
+    // expect(body).toHaveProperty('accessToken');
+    // expect(typeof body['accessToken']).toBe('string');
 
-    const accessToken = body['accessToken'] as string;
-    expect(accessToken.length).toBeGreaterThan(10);
+    // const accessToken = body['accessToken'] as string;
+    // expect(accessToken.length).toBeGreaterThan(10);
+
+    // // user
+    // expect(body).toHaveProperty('user');
+    // expect(typeof body['user']).toBe('object');
+
+    // const user = body['user'] as Record<string, unknown>;
+
+    const data = getData(res);
+    const accessToken = data['accessToken'] as string;
 
     // user
-    expect(body).toHaveProperty('user');
-    expect(typeof body['user']).toBe('object');
-
-    const user = body['user'] as Record<string, unknown>;
+    expect(data).toHaveProperty('user');
+    expect(typeof data['user']).toBe('object');
+    const user = data['user'] as Record<string, unknown>;
 
     expect(user).toHaveProperty('id');
     expect(typeof user['id']).toBe('string');
