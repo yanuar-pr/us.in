@@ -10,6 +10,7 @@ import ms from 'ms';
 import { getData } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
+import { AUTH } from '../../constants/auth.constants';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -43,7 +44,7 @@ describe('Auth Login', () => {
 
     // ---- Body contract ----
     const data = getData(res);
-    const accessToken = data['accessToken'] as string;
+    const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
 
     // user
     expect(data).toHaveProperty('user');

@@ -6,6 +6,7 @@ import { createTestModule } from '../../helpers/test-module';
 import { getData } from '../../helpers/http/assert-response';
 import { createUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
+import { AUTH } from '../../constants/auth.constants';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
@@ -43,7 +44,7 @@ describe('Auth GetMe', () => {
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
     await request(httpServer)
       .get(ENDPOINTS.AUTH.ME)
-      .set('Authorization', 'Bearer invalid.token.here')
+      .set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} invalid.token.here`)
       .expect(HttpStatus.UNAUTHORIZED);
   });
 });
