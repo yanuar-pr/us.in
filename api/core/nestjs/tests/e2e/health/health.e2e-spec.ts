@@ -5,7 +5,7 @@ import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { getData } from '../../helpers/http/assert-response';
 import { ENDPOINTS } from '../../constants/endpoints';
 
-describe('Health (e2e)', () => {
+describe('Health', () => {
   let app: INestApplication;
   let httpServer: Server;
 
