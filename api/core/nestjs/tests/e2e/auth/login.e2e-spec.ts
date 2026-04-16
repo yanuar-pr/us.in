@@ -47,28 +47,6 @@ describe('Auth Login', () => {
       .expect(HttpStatus.OK);
 
     // ---- Body contract ----
-    // expect(res.body).toBeDefined();
-    // expect(typeof res.body).toBe('object');
-
-    // if (!res.body || typeof res.body !== 'object') {
-    //   return;
-    // }
-
-    // const body = res.body as Record<string, unknown>;
-
-    // // accessToken
-    // expect(body).toHaveProperty('accessToken');
-    // expect(typeof body['accessToken']).toBe('string');
-
-    // const accessToken = body['accessToken'] as string;
-    // expect(accessToken.length).toBeGreaterThan(10);
-
-    // // user
-    // expect(body).toHaveProperty('user');
-    // expect(typeof body['user']).toBe('object');
-
-    // const user = body['user'] as Record<string, unknown>;
-
     const data = getData(res);
     const accessToken = data['accessToken'] as string;
 
