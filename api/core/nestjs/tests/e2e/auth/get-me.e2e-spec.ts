@@ -4,17 +4,18 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
 import { getData } from '../../helpers/http/assert-response';
+import { createUserContext } from '../../helpers/context/test-context';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
   let httpServer: Server;
 
   // Seed based records
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
+  // const VALID_USERNAME = 'tom';
+  // const VALID_PASSWORD = 'tom';
 
   const ENDPOINT = '/auth/me';
-  const LOGIN_ENDPOINT = '/auth/login';
+  // const LOGIN_ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
     const moduleRef = await createTestModule();
@@ -28,22 +29,27 @@ describe('Auth GetMe', () => {
 
   it(`GET ${ENDPOINT} - should return user info when token is valid`, async () => {
     // ---- Login to get real token ----
-    const loginRes = await request(httpServer)
-      .post(LOGIN_ENDPOINT)
-      .send({
-        username: VALID_USERNAME,
-        password: VALID_PASSWORD,
-      })
-      .expect(HttpStatus.OK);
+    // const loginRes = await request(httpServer)
+    //   .post(LOGIN_ENDPOINT)
+    //   .send({
+    //     username: tom.username,
+    //     password: tom.password,
+    //   })
+    //   .expect(HttpStatus.OK);
 
-    const loginData = getData(loginRes);
-    const accessToken = loginData['accessToken'] as string;
+    // const loginData = getData(loginRes);
+    // const accessToken = loginData['accessToken'] as string;
+
+    // const accessToken = getAccessToken(loginRes);
 
     // ---- Call protected endpoint with Authorization header ----
-    const res = await request(httpServer)
-      .get(ENDPOINT)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect(HttpStatus.OK);
+    // const res = await request(httpServer)
+    //   .get(ENDPOINT)
+    //   .set('Authorization', `Bearer ${accessToken}`)
+    //   .expect(HttpStatus.OK);
+
+    const tom = await createUserContext(httpServer, 'TOM');
+    const res = await tom.auth.get(ENDPOINT).expect(HttpStatus.OK);
 
     // user
     const user = getData(res);
@@ -53,8 +59,7 @@ describe('Auth GetMe', () => {
     expect(user).toHaveProperty('issuedAt');
     expect(user).toHaveProperty('expiresAt');
 
-    expect(typeof user['username']).toBe('string');
-    expect(user['username']).toBe(VALID_USERNAME);
+    expect(user['username']).toBe(tom.user.username);
   });
 
   it(`GET ${ENDPOINT} - should return unauthorized when token is missing`, async () => {
