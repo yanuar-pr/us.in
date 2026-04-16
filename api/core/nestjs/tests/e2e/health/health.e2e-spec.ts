@@ -3,12 +3,11 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { getData } from '../../helpers/http/assert-response';
+import { ENDPOINTS } from '../../constants/endpoints';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
   let httpServer: Server;
-
-  const ENDPOINT = '/health';
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -19,8 +18,8 @@ describe('Health (e2e)', () => {
     await shutdownTestApp(app);
   });
 
-  it(`GET ${ENDPOINT} should return status ok`, async () => {
-    const res = await request(httpServer).get(ENDPOINT).expect(HttpStatus.OK);
+  it(`GET ${ENDPOINTS.SYSTEM.HEALTH} should return status ok`, async () => {
+    const res = await request(httpServer).get(ENDPOINTS.SYSTEM.HEALTH).expect(HttpStatus.OK);
 
     const data = getData(res);
     expect(data).toEqual({

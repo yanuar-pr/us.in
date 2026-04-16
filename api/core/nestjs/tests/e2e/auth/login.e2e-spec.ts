@@ -9,6 +9,7 @@ import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtim
 import ms from 'ms';
 import { getData } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
+import { ENDPOINTS } from '../../constants/endpoints';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -17,7 +18,6 @@ describe('Auth Login', () => {
   let jwtRuntimeService: JwtRuntimeService;
 
   const tom = USERS.TOM;
-  const ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
     const moduleRef = await createTestModule();
@@ -32,9 +32,9 @@ describe('Auth Login', () => {
     await shutdownTestApp(app);
   });
 
-  it(`POST ${ENDPOINT} - success`, async () => {
+  it(`POST ${ENDPOINTS.AUTH.LOGIN} - success`, async () => {
     const res = await request(httpServer)
-      .post(ENDPOINT)
+      .post(ENDPOINTS.AUTH.LOGIN)
       .send({
         username: tom.username,
         password: tom.password,
@@ -84,9 +84,9 @@ describe('Auth Login', () => {
     expect(ttl).toBe(expectedTtl);
   });
 
-  it(`POST ${ENDPOINT} - wrong password`, async () => {
+  it(`POST ${ENDPOINTS.AUTH.LOGIN} - wrong password`, async () => {
     const res = await request(httpServer)
-      .post(ENDPOINT)
+      .post(ENDPOINTS.AUTH.LOGIN)
       .send({
         username: tom.username,
         password: 'wrong-password',

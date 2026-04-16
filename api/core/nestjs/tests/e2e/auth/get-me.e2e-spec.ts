@@ -5,12 +5,11 @@ import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
 import { getData } from '../../helpers/http/assert-response';
 import { createUserContext } from '../../helpers/context/test-context';
+import { ENDPOINTS } from '../../constants/endpoints';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
   let httpServer: Server;
-
-  const ENDPOINT = '/auth/me';
 
   beforeAll(async () => {
     const moduleRef = await createTestModule();
@@ -22,9 +21,9 @@ describe('Auth GetMe', () => {
     await shutdownTestApp(app);
   });
 
-  it(`GET ${ENDPOINT} - should return user info when token is valid`, async () => {
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return user info when token is valid`, async () => {
     const tom = await createUserContext(httpServer, 'TOM');
-    const res = await tom.auth.get(ENDPOINT).expect(HttpStatus.OK);
+    const res = await tom.auth.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
 
     // user
     const user = getData(res);
@@ -37,13 +36,13 @@ describe('Auth GetMe', () => {
     expect(user['username']).toBe(tom.user.username);
   });
 
-  it(`GET ${ENDPOINT} - should return unauthorized when token is missing`, async () => {
-    await request(httpServer).get(ENDPOINT).expect(HttpStatus.UNAUTHORIZED);
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is missing`, async () => {
+    await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
   });
 
-  it(`GET ${ENDPOINT} - should return unauthorized when token is invalid`, async () => {
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
     await request(httpServer)
-      .get(ENDPOINT)
+      .get(ENDPOINTS.AUTH.ME)
       .set('Authorization', 'Bearer invalid.token.here')
       .expect(HttpStatus.UNAUTHORIZED);
   });
