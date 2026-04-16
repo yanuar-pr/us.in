@@ -46,16 +46,8 @@ describe('Auth GetMe', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(HttpStatus.OK);
 
-    // body
-    expect(res.body).toBeDefined();
-    expect(typeof res.body).toBe('object');
-
-    if (!res.body || typeof res.body !== 'object') {
-      return;
-    }
-
     // user
-    const user = res.body as Record<string, unknown>;
+    const user = getData(res);
 
     expect(user).toHaveProperty('id');
     expect(user).toHaveProperty('username');
