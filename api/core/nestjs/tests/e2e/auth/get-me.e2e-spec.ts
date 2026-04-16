@@ -4,6 +4,7 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
 import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
+import { getData } from '../../helpers/http/assert-response';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
@@ -36,8 +37,8 @@ describe('Auth GetMe', () => {
       })
       .expect(HttpStatus.OK);
 
-    const loginBody = loginRes.body as Record<string, unknown>;
-    const accessToken = loginBody['accessToken'] as string;
+    const loginData = getData(loginRes);
+    const accessToken = loginData['accessToken'] as string;
 
     // ---- Call protected endpoint with Authorization header ----
     const res = await request(httpServer)
