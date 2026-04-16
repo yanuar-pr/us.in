@@ -4,17 +4,13 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
 import { getData } from '../../helpers/http/assert-response';
+import { createUserContext } from '../../helpers/context/test-context';
+import { ENDPOINTS } from '../../constants/endpoints';
+import { AUTH } from '../../constants/auth.constants';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
   let httpServer: Server;
-
-  // Seed based records
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
-
-  const ENDPOINT = '/auth/me';
-  const LOGIN_ENDPOINT = '/auth/login';
 
   beforeAll(async () => {
     const moduleRef = await createTestModule();
@@ -26,24 +22,9 @@ describe('Auth GetMe', () => {
     await shutdownTestApp(app);
   });
 
-  it(`GET ${ENDPOINT} - should return user info when token is valid`, async () => {
-    // ---- Login to get real token ----
-    const loginRes = await request(httpServer)
-      .post(LOGIN_ENDPOINT)
-      .send({
-        username: VALID_USERNAME,
-        password: VALID_PASSWORD,
-      })
-      .expect(HttpStatus.OK);
-
-    const loginData = getData(loginRes);
-    const accessToken = loginData['accessToken'] as string;
-
-    // ---- Call protected endpoint with Authorization header ----
-    const res = await request(httpServer)
-      .get(ENDPOINT)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect(HttpStatus.OK);
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return user info when token is valid`, async () => {
+    const tom = await createUserContext(httpServer, 'TOM');
+    const res = await tom.auth.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
 
     // user
     const user = getData(res);
@@ -53,18 +34,17 @@ describe('Auth GetMe', () => {
     expect(user).toHaveProperty('issuedAt');
     expect(user).toHaveProperty('expiresAt');
 
-    expect(typeof user['username']).toBe('string');
-    expect(user['username']).toBe(VALID_USERNAME);
+    expect(user['username']).toBe(tom.user.username);
   });
 
-  it(`GET ${ENDPOINT} - should return unauthorized when token is missing`, async () => {
-    await request(httpServer).get(ENDPOINT).expect(HttpStatus.UNAUTHORIZED);
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is missing`, async () => {
+    await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
   });
 
-  it(`GET ${ENDPOINT} - should return unauthorized when token is invalid`, async () => {
+  it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
     await request(httpServer)
-      .get(ENDPOINT)
-      .set('Authorization', 'Bearer invalid.token.here')
+      .get(ENDPOINTS.AUTH.ME)
+      .set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} invalid.token.here`)
       .expect(HttpStatus.UNAUTHORIZED);
   });
 });
