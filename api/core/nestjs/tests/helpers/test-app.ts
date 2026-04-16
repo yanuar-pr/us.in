@@ -3,12 +3,14 @@ import { DataSource } from 'typeorm';
 import { createTestModule } from './test-module';
 import { TestingModule } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
+import { ApiResponseInterceptor } from '../../src/common/interceptors/api-response.interceptor';
 
 export async function createTestApp(moduleRef?: TestingModule): Promise<INestApplication> {
   const module = moduleRef ?? (await createTestModule());
 
   const app = module.createNestApplication();
   app.use(cookieParser());
+  app.useGlobalInterceptors(new ApiResponseInterceptor());
   await app.init();
 
   return app;

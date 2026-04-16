@@ -3,7 +3,7 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
-import { AUTH_CONSTANTS } from '../../../src/modules/auth/auth.constants';
+import { getData } from '../../helpers/http/assert-response';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
@@ -36,8 +36,8 @@ describe('Auth GetMe', () => {
       })
       .expect(HttpStatus.OK);
 
-    const loginBody = loginRes.body as Record<string, unknown>;
-    const accessToken = loginBody['accessToken'] as string;
+    const loginData = getData(loginRes);
+    const accessToken = loginData['accessToken'] as string;
 
     // ---- Call protected endpoint with Authorization header ----
     const res = await request(httpServer)
@@ -45,16 +45,8 @@ describe('Auth GetMe', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(HttpStatus.OK);
 
-    // body
-    expect(res.body).toBeDefined();
-    expect(typeof res.body).toBe('object');
-
-    if (!res.body || typeof res.body !== 'object') {
-      return;
-    }
-
     // user
-    const user = res.body as Record<string, unknown>;
+    const user = getData(res);
 
     expect(user).toHaveProperty('id');
     expect(user).toHaveProperty('username');
@@ -72,7 +64,7 @@ describe('Auth GetMe', () => {
   it(`GET ${ENDPOINT} - should return unauthorized when token is invalid`, async () => {
     await request(httpServer)
       .get(ENDPOINT)
-      .set('Cookie', [`${AUTH_CONSTANTS.COOKIE_NAME}=invalid.token.here`])
+      .set('Authorization', 'Bearer invalid.token.here')
       .expect(HttpStatus.UNAUTHORIZED);
   });
 });
