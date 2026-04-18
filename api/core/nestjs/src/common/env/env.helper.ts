@@ -5,7 +5,6 @@ export function getEnv(name: EnvKey): string {
   const value = process.env[name];
 
   if (!value) {
-    // throw new Error(`${name} is not configured.`);
     throw new MissingEnvException(name);
   }
 
