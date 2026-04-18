@@ -1,0 +1,14 @@
+import { HttpStatus } from '@nestjs/common';
+import { DomainException } from '../../../common/exceptions/domain.exception';
+import { ERROR_CODES } from '../../../common/errors/error-codes';
+import { AUTH_ERROR_MESSAGES } from '../constants/auth-error-messages';
+
+export class InvalidCredentialsException extends DomainException {
+  constructor() {
+    super(
+      ERROR_CODES.INVALID_CREDENTIALS,
+      AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS,
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}
