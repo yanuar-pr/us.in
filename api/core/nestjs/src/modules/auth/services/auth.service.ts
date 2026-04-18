@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersRepository } from '../../users/users.repository';
 import { UserCredentialsRepository } from '../../users/user-credentials.repository';
-// import { AUTH_ERRORS } from './../auth.constants';
 import { LoginResult } from '../interfaces/login-result.interface';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
@@ -22,14 +21,12 @@ export class AuthService {
     const user = await this.usersRepository.findOneByUsername(username);
 
     if (!user) {
-      // throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
       throw new InvalidCredentialsException();
     }
 
     const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
 
     if (!credential) {
-      // throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
       throw new InvalidCredentialsException();
     }
 
@@ -38,7 +35,6 @@ export class AuthService {
     const valid = await hasher.verify(credential.password_hash, password);
 
     if (!valid) {
-      // throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
       throw new InvalidCredentialsException();
     }
 

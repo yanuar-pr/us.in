@@ -1,12 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-// import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service';
 import { UsersRepository } from '../../users/users.repository';
 import { UserCredentialsRepository } from '../../users/user-credentials.repository';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
-// import { AUTH_ERRORS } from '../auth.constants';
 import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
@@ -119,7 +117,6 @@ describe('AuthService', () => {
       usersRepository.findOneByUsername.mockResolvedValue(null);
 
       await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
-        // new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS),
         new InvalidCredentialsException(),
       );
     });
@@ -130,7 +127,6 @@ describe('AuthService', () => {
       credentialsRepository.findOneByUserId.mockResolvedValue(null);
 
       await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
-        // new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS),
         new InvalidCredentialsException(),
       );
     });
@@ -149,7 +145,6 @@ describe('AuthService', () => {
       passwordHasherService.getByHash.mockReturnValue(mockHasher as PasswordHasher);
 
       await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
-        // new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS),
         new InvalidCredentialsException(),
       );
     });
