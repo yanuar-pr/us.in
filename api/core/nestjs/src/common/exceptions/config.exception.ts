@@ -1,0 +1,10 @@
+import { InfrastructureException } from './infrastructure.exception';
+import { ERROR_CODES } from '../errors/error-codes';
+
+export class InvalidConfigException extends InfrastructureException {
+  constructor(name: string, value?: unknown) {
+    super(ERROR_CODES.INTERNAL_SERVER_ERROR, `Invalid configuration: ${name}`, undefined, {
+      value,
+    });
+  }
+}
