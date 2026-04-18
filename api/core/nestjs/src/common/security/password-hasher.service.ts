@@ -12,7 +12,6 @@ export class PasswordHasherService {
   getByHash(hash: string): PasswordHasher {
     const hasher = this.hashers.find((h) => h.supports(hash));
     if (!hasher) {
-      // throw new Error(PASSWORD_ERRORS.UNSUPPORTED_HASH_FORMAT);
       throw new UnsupportedHashFormatException(hash);
     }
 

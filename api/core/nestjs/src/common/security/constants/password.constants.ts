@@ -21,7 +21,3 @@ export const PASSWORD_HASH_OPTIONS = {
     parallelism: 1, // Node API practical setting
   },
 } as const;
-
-// export const PASSWORD_ERRORS = {
-//   UNSUPPORTED_HASH_FORMAT: 'Unsupported password hash format',
-// };
