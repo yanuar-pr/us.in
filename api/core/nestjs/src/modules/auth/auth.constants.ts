@@ -6,7 +6,7 @@ export const AUTH_CONSTANTS = {
   PASSWORD_ALGO_BCRYPT: 'bcrypt',
 } as const;
 
-export const AUTH_ERRORS = {
-  INVALID_CREDENTIALS: 'Invalid username or password',
-  UNSUPPORTED_PASSWORD_ALGORITHM: 'Unsupported password algorithm',
-} as const;
+// export const AUTH_ERRORS = {
+//   INVALID_CREDENTIALS: 'Invalid username or password',
+//   UNSUPPORTED_PASSWORD_ALGORITHM: 'Unsupported password algorithm',
+// } as const;
