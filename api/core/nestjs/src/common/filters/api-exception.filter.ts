@@ -21,16 +21,25 @@ export class ApiExceptionFilter implements ExceptionFilter {
       // Normalize error string
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
+        code = this.mapHttpStatusToCode(status);
       }
       // Unknown structure
       else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
         const res = exceptionResponse as Record<string, unknown>;
-
-        message = (res.message as string) ?? message;
-        details = res;
-
-        // Optional: map status → code
         code = this.mapHttpStatusToCode(status);
+
+        // message fallback handling
+        if (typeof res['message'] === 'string') {
+          message = res['message'];
+        } else if (Array.isArray(res['message'])) {
+          message = 'Validation failed';
+          details = res['message'];
+        }
+
+        // attach raw details if useful
+        if (!details) {
+          details = res;
+        }
       }
     }
 
