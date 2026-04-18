@@ -37,8 +37,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
         }
 
         // attach raw details if useful
-        if (!details) {
-          details = res;
+        if (details === undefined) {
+          details = 'details' in res ? res['details'] : res;
         }
       }
     }
