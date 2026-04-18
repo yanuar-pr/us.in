@@ -18,9 +18,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
       const exceptionResponse = exception.getResponse();
 
+      // Normalize error string
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
-      } else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
+      }
+      // Unknown structure
+      else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
         const res = exceptionResponse as Record<string, unknown>;
 
         message = (res.message as string) ?? message;
