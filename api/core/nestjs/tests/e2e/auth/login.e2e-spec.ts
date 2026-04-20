@@ -95,10 +95,6 @@ describe('Auth Login', () => {
       })
       .expect(HttpStatus.UNAUTHORIZED);
 
-    // ---- Error contract ----
-    // expect(res.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
-    // expect(res.body).toHaveProperty('message');
-
     const err = getError(res);
     expect(err.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
   });

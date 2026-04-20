@@ -39,7 +39,6 @@ describe('Auth GetMe', () => {
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is missing`, async () => {
-    // await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
     const res = await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
 
     const err = getError(res);
@@ -47,10 +46,6 @@ describe('Auth GetMe', () => {
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
-    // await request(httpServer)
-    //   .get(ENDPOINTS.AUTH.ME)
-    //   .set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} invalid.token.here`)
-    //   .expect(HttpStatus.UNAUTHORIZED);
     const res = await request(httpServer)
       .get(ENDPOINTS.AUTH.ME)
       .set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} invalid.token.here`)
