@@ -11,7 +11,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let code = 'INTERNAL_SERVER_ERROR';
+    let code: string = HTTP_ERROR_CODES.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let details: unknown = undefined;
 
