@@ -7,7 +7,7 @@ import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
-import { ERROR_CODES } from '../../../src/common/errors/app-error-codes';
+import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
@@ -42,7 +42,7 @@ describe('Auth GetMe', () => {
     const res = await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
 
     const err = getError(res);
-    expect(err.code).toBe(ERROR_CODES.UNAUTHORIZED);
+    expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
@@ -52,6 +52,6 @@ describe('Auth GetMe', () => {
       .expect(HttpStatus.UNAUTHORIZED);
 
     const err = getError(res);
-    expect(err.code).toBe(ERROR_CODES.UNAUTHORIZED);
+    expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
   });
 });

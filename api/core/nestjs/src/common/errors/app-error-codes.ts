@@ -1,4 +1,4 @@
-export const ERROR_CODES = {
+export const APP_ERROR_CODES = {
   // generic
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
 
@@ -11,4 +11,4 @@ export const ERROR_CODES = {
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
 } as const;
 
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+export type ErrorCode = (typeof APP_ERROR_CODES)[keyof typeof APP_ERROR_CODES];

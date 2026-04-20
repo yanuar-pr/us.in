@@ -1,6 +1,6 @@
 import { Response } from 'supertest';
 import { ApiErrorBody } from './types';
-import { ERROR_CODES, ErrorCode } from '../../../src/common/errors/app-error-codes';
+import { APP_ERROR_CODES, ErrorCode } from '../../../src/common/errors/app-error-codes';
 
 export function assertBody(res: Response): void {
   expect(res.body).toBeDefined();
@@ -34,7 +34,7 @@ export function getData(res: Response): Record<string, unknown> {
 
 // Error Helpers
 
-const ERROR_CODE_VALUES = Object.values(ERROR_CODES) as readonly ErrorCode[];
+const ERROR_CODE_VALUES = Object.values(APP_ERROR_CODES) as readonly ErrorCode[];
 
 function assertValidErrorCode(code: unknown): asserts code is string {
   expect(typeof code).toBe('string');

@@ -1,8 +1,8 @@
 import { InfrastructureException } from './infrastructure.exception';
-import { ERROR_CODES } from '../errors/app-error-codes';
+import { APP_ERROR_CODES } from '../errors/app-error-codes';
 
 export class MissingEnvException extends InfrastructureException {
   constructor(name: string) {
-    super(ERROR_CODES.INTERNAL_SERVER_ERROR, `Missing environment variable: ${name}`);
+    super(APP_ERROR_CODES.INTERNAL_SERVER_ERROR, `Missing environment variable: ${name}`);
   }
 }

@@ -11,7 +11,7 @@ import { getData, getError } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
-import { ERROR_CODES } from '../../../src/common/errors/app-error-codes';
+import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -96,6 +96,6 @@ describe('Auth Login', () => {
       .expect(HttpStatus.UNAUTHORIZED);
 
     const err = getError(res);
-    expect(err.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
+    expect(err.code).toBe(APP_ERROR_CODES.INVALID_CREDENTIALS);
   });
 });
