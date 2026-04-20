@@ -1,6 +1,7 @@
 import { Response } from 'supertest';
 import { ApiErrorBody } from './types';
 import { APP_ERROR_CODES, AppErrorCode } from '../../../src/common/errors/app-error-codes';
+import { HTTP_ERROR_CODES, HttpErrorCode } from '../../../src/common/errors/http-error-codes';
 
 export function assertBody(res: Response): void {
   expect(res.body).toBeDefined();
@@ -34,11 +35,16 @@ export function getData(res: Response): Record<string, unknown> {
 
 // Error Helpers
 
-const ERROR_CODE_VALUES = Object.values(APP_ERROR_CODES) as readonly AppErrorCode[];
+const APP_ERROR_CODE_VALUES = Object.values(APP_ERROR_CODES) as readonly AppErrorCode[];
+const HTTP_ERROR_CODE_VALUES = Object.values(HTTP_ERROR_CODES) as readonly HttpErrorCode[];
 
 function assertValidErrorCode(code: unknown): asserts code is string {
   expect(typeof code).toBe('string');
-  expect(ERROR_CODE_VALUES.includes(code as AppErrorCode)).toBe(true);
+
+  const isAppErrorCode = APP_ERROR_CODE_VALUES.includes(code as AppErrorCode);
+  const isHttpErrorCode = HTTP_ERROR_CODE_VALUES.includes(code as HttpErrorCode);
+
+  expect(isAppErrorCode || isHttpErrorCode).toBe(true);
 }
 
 export function assertErrorWrapper(res: Response): void {
