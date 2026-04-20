@@ -7,10 +7,11 @@ import { createTestModule } from '../../helpers/test-module';
 import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
-import { getData } from '../../helpers/http/assert-response';
+import { getData, getError } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
+import { ERROR_CODES } from '../../../src/common/errors/error-codes';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -95,7 +96,10 @@ describe('Auth Login', () => {
       .expect(HttpStatus.UNAUTHORIZED);
 
     // ---- Error contract ----
-    expect(res.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
-    expect(res.body).toHaveProperty('message');
+    // expect(res.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
+    // expect(res.body).toHaveProperty('message');
+
+    const err = getError(res);
+    expect(err.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
   });
 });
