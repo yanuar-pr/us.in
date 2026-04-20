@@ -1,6 +1,6 @@
 import { Response } from 'supertest';
 import { ApiErrorBody } from './types';
-import { ERROR_CODES, ErrorCode } from '../../../src/common/errors/error-codes';
+import { ERROR_CODES, ErrorCode } from '../../../src/common/errors/app-error-codes';
 
 export function assertBody(res: Response): void {
   expect(res.body).toBeDefined();

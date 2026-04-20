@@ -1,4 +1,4 @@
-import type { ErrorCode } from '../../../src/common/errors/error-codes';
+import type { ErrorCode } from '../../../src/common/errors/app-error-codes';
 
 export interface ApiErrorBody {
   code: ErrorCode;

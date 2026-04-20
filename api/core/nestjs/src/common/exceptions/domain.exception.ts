@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from './app.exception';
-import { ErrorCode } from '../errors/error-codes';
+import { ErrorCode } from '../errors/app-error-codes';
 
 export abstract class DomainException extends AppException {
   constructor(

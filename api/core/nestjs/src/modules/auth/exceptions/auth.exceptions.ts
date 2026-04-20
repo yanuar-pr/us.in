@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { DomainException } from '../../../common/exceptions/domain.exception';
-import { ERROR_CODES } from '../../../common/errors/error-codes';
+import { ERROR_CODES } from '../../../common/errors/app-error-codes';
 import { AUTH_ERROR_MESSAGES } from '../constants/auth-error-messages';
 
 export class InvalidCredentialsException extends DomainException {

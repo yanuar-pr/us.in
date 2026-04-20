@@ -11,7 +11,7 @@ import { getData, getError } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
-import { ERROR_CODES } from '../../../src/common/errors/error-codes';
+import { ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth Login', () => {
   let app: INestApplication;

@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '../errors/error-codes';
+import { ErrorCode } from '../errors/app-error-codes';
 
 export abstract class AppException extends HttpException {
   constructor(

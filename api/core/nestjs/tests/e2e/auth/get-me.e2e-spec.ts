@@ -7,7 +7,7 @@ import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
-import { ERROR_CODES } from '../../../src/common/errors/error-codes';
+import { ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;

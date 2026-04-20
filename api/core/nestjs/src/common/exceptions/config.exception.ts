@@ -1,5 +1,5 @@
 import { InfrastructureException } from './infrastructure.exception';
-import { ERROR_CODES } from '../errors/error-codes';
+import { ERROR_CODES } from '../errors/app-error-codes';
 
 export class InvalidConfigException extends InfrastructureException {
   constructor(name: string, value?: unknown) {
