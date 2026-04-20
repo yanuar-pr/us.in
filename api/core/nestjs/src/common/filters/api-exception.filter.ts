@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import { ApiErrorResponse } from '../responses/api-error-response.interface';
+import { AppException } from '../exceptions/app.exception';
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -13,7 +14,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
     let message = 'Internal server error';
     let details: unknown = undefined;
 
-    if (exception instanceof HttpException) {
+    // Handle AppException
+    if (exception instanceof AppException) {
+      status = exception.getStatus();
+
+      const exceptionResponse = exception.getResponse() as Record<string, unknown>;
+
+      code = exceptionResponse['code'] as string;
+      message = exceptionResponse['message'] as string;
+      details = exceptionResponse['details'];
+    }
+    // Handle generic HttpException (Nest / validation / passport)
+    else if (exception instanceof HttpException) {
       status = exception.getStatus();
 
       const exceptionResponse = exception.getResponse();
