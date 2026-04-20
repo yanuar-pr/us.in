@@ -18,3 +18,9 @@ export class TokenExpiredException extends DomainException {
     super(ERROR_CODES.TOKEN_EXPIRED, AUTH_ERROR_MESSAGES.TOKEN_EXPIRED, HttpStatus.UNAUTHORIZED);
   }
 }
+
+export class UnauthorizedException extends DomainException {
+  constructor() {
+    super(ERROR_CODES.UNAUTHORIZED, AUTH_ERROR_MESSAGES.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
+  }
+}
