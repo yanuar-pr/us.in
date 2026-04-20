@@ -1,7 +1,7 @@
-import type { ErrorCode } from '../../../src/common/errors/app-error-codes';
+import type { AppErrorCode } from '../../../src/common/errors/app-error-codes';
 
 export interface ApiErrorBody {
-  code: ErrorCode;
+  code: AppErrorCode;
   message: string;
   details?: unknown;
 }

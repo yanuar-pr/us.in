@@ -11,4 +11,4 @@ export const APP_ERROR_CODES = {
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
 } as const;
 
-export type ErrorCode = (typeof APP_ERROR_CODES)[keyof typeof APP_ERROR_CODES];
+export type AppErrorCode = (typeof APP_ERROR_CODES)[keyof typeof APP_ERROR_CODES];

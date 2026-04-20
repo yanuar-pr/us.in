@@ -1,9 +1,9 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '../errors/app-error-codes';
+import { AppErrorCode } from '../errors/app-error-codes';
 
 export abstract class AppException extends HttpException {
   constructor(
-    public readonly code: ErrorCode,
+    public readonly code: AppErrorCode,
     message: string,
     status: HttpStatus,
     public readonly details?: unknown,
