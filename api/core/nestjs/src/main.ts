@@ -28,17 +28,6 @@ async function bootstrap() {
         });
 
         return new ValidationException(details);
-        // return new HttpException(
-        //   {
-        //     code: 'VALIDATION_ERROR',
-        //     message: 'Validation failed',
-        //     details: errors.map((err) => ({
-        //       field: err.property,
-        //       errors: Object.values(err.constraints ?? {}),
-        //     })),
-        //   },
-        //   400,
-        // );
       },
     }),
   );
