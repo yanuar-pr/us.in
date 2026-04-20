@@ -3,10 +3,11 @@ import { Server } from 'http';
 import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { createTestModule } from '../../helpers/test-module';
-import { getData } from '../../helpers/http/assert-response';
+import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
+import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth GetMe', () => {
   let app: INestApplication;
@@ -38,13 +39,19 @@ describe('Auth GetMe', () => {
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is missing`, async () => {
-    await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
+    const res = await request(httpServer).get(ENDPOINTS.AUTH.ME).expect(HttpStatus.UNAUTHORIZED);
+
+    const err = getError(res);
+    expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is invalid`, async () => {
-    await request(httpServer)
+    const res = await request(httpServer)
       .get(ENDPOINTS.AUTH.ME)
       .set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} invalid.token.here`)
       .expect(HttpStatus.UNAUTHORIZED);
+
+    const err = getError(res);
+    expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
   });
 });

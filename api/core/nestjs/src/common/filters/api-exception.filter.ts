@@ -1,6 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import { ApiErrorResponse } from '../responses/api-error-response.interface';
+import { AppException } from '../exceptions/app.exception';
+import { HTTP_ERROR_CODES } from '../errors/http-error-codes';
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -9,11 +11,22 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let code = 'INTERNAL_SERVER_ERROR';
+    let code: string = HTTP_ERROR_CODES.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let details: unknown = undefined;
 
-    if (exception instanceof HttpException) {
+    // Handle AppException
+    if (exception instanceof AppException) {
+      status = exception.getStatus();
+
+      const exceptionResponse = exception.getResponse() as Record<string, unknown>;
+
+      code = exceptionResponse['code'] as string;
+      message = exceptionResponse['message'] as string;
+      details = exceptionResponse['details'];
+    }
+    // Handle generic HttpException (Nest / validation / passport)
+    else if (exception instanceof HttpException) {
       status = exception.getStatus();
 
       const exceptionResponse = exception.getResponse();
@@ -57,17 +70,17 @@ export class ApiExceptionFilter implements ExceptionFilter {
   private mapHttpStatusToCode(status: number): string {
     switch (status) {
       case 400:
-        return 'BAD_REQUEST';
+        return HTTP_ERROR_CODES.BAD_REQUEST;
       case 401:
-        return 'UNAUTHORIZED';
+        return HTTP_ERROR_CODES.UNAUTHORIZED;
       case 403:
-        return 'FORBIDDEN';
+        return HTTP_ERROR_CODES.FORBIDDEN;
       case 404:
-        return 'NOT_FOUND';
+        return HTTP_ERROR_CODES.NOT_FOUND;
       case 409:
-        return 'CONFLICT';
+        return HTTP_ERROR_CODES.CONFLICT;
       default:
-        return 'INTERNAL_SERVER_ERROR';
+        return HTTP_ERROR_CODES.INTERNAL_SERVER_ERROR;
     }
   }
 }
