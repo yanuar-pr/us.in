@@ -2,17 +2,14 @@ import { TestingModule } from '@nestjs/testing';
 import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
 import { JwtService } from '@nestjs/jwt';
+import { USERS } from '../../fixtures/users';
 
 describe('AuthService Integration (MVP - Seed Based)', () => {
   let service: AuthService;
   let moduleRef: TestingModule;
   let jwtService: JwtService;
 
-  // Seed based records
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
-  const EXPECTED_DISPLAY_NAME = 'Tom';
-
+  const tom = USERS.TOM;
   const INVALID_PASSWORD = 'wrong-password';
 
   beforeAll(async () => {
@@ -26,10 +23,10 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
   });
 
   it('should login successfully with valid seed credentials', async () => {
-    const result = await service.login(VALID_USERNAME, VALID_PASSWORD);
+    const result = await service.login(tom.username, tom.password);
 
     expect(result.user.id).toBeDefined();
-    expect(result.user.displayName).toBe(EXPECTED_DISPLAY_NAME);
+    expect(result.user.displayName).toBe(tom.displayName);
     expect(result.accessToken).toBeDefined();
 
     // ---- Decode token ----
@@ -44,6 +41,6 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
   });
 
   it('should throw when password is wrong', async () => {
-    await expect(service.login(VALID_USERNAME, INVALID_PASSWORD)).rejects.toThrow();
+    await expect(service.login(tom.username, INVALID_PASSWORD)).rejects.toThrow();
   });
 });

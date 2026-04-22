@@ -11,6 +11,7 @@ import { PasswordHasher } from '../../../common/security/password-hasher.interfa
 import { JwtRuntimeService } from './jwt-runtime.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 import { InvalidCredentialsException } from '../exceptions/auth.exceptions';
+import { USERS } from '../../../../tests/fixtures/users';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -20,17 +21,17 @@ describe('AuthService', () => {
   let credentialsRepository: jest.Mocked<UserCredentialsRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
 
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
+  const tom = USERS.TOM;
+  const USER_ID = '1';
 
   const MOCK_USER: Partial<UserEntity> = {
-    id: '1',
-    username: 'tom',
-    display_name: 'Tom',
+    id: USER_ID,
+    username: tom.username,
+    display_name: tom.displayName,
   };
 
   const MOCK_CREDENTIAL: Partial<UserCredentialEntity> = {
-    user_id: '1',
+    user_id: USER_ID,
     password_hash: 'hashed-password',
   };
 
@@ -96,27 +97,27 @@ describe('AuthService', () => {
 
       jwtService.signAsync.mockResolvedValue('mock-token');
 
-      const result = await service.login(VALID_USERNAME, VALID_PASSWORD);
+      const result = await service.login(tom.username, tom.password);
 
       expect(result).toEqual({
         accessToken: 'mock-token',
         user: {
-          id: '1',
-          displayName: 'Tom',
+          id: USER_ID,
+          displayName: tom.displayName,
         },
       });
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(jwtService.signAsync).toHaveBeenCalledWith({
-        sub: '1',
-        username: 'tom',
+        sub: USER_ID,
+        username: tom.username,
       });
     });
 
     it('should throw when user not found', async () => {
       usersRepository.findOneByUsername.mockResolvedValue(null);
 
-      await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
+      await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
     });
@@ -126,7 +127,7 @@ describe('AuthService', () => {
 
       credentialsRepository.findOneByUserId.mockResolvedValue(null);
 
-      await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
+      await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
     });
@@ -144,7 +145,7 @@ describe('AuthService', () => {
 
       passwordHasherService.getByHash.mockReturnValue(mockHasher as PasswordHasher);
 
-      await expect(service.login(VALID_USERNAME, VALID_PASSWORD)).rejects.toThrow(
+      await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
     });
