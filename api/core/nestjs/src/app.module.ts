@@ -6,6 +6,7 @@ import { authConfig } from './config/auth.config';
 import { DatabaseConfig, databaseConfig } from './config/database.config';
 import { HealthModule } from './modules/health/health.module';
 import { appConfig } from './config/app.config';
+import { DatabaseModule } from './common/infrastructure/database/database.module';
 
 @Module({
   imports: [
@@ -33,8 +34,8 @@ import { appConfig } from './config/app.config';
     }),
 
     AuthModule,
-
     HealthModule,
+    DatabaseModule,
   ],
 
   controllers: [],
