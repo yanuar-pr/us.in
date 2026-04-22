@@ -5,7 +5,6 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { ApiResponseInterceptor } from './common/interceptors/api-response.interceptor';
 import { ConfigService } from '@nestjs/config';
-import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { ValidationException } from './common/exceptions/validation.exception';
 
 async function bootstrap() {
@@ -33,7 +32,6 @@ async function bootstrap() {
   );
 
   app.useGlobalInterceptors(new ApiResponseInterceptor());
-  app.useGlobalFilters(new ApiExceptionFilter());
 
   const config = app.get(ConfigService);
   const port = config.getOrThrow<number>('port');

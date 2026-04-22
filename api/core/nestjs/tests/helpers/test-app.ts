@@ -4,7 +4,6 @@ import { createTestModule } from './test-module';
 import { TestingModule } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import { ApiResponseInterceptor } from '../../src/common/interceptors/api-response.interceptor';
-import { ApiExceptionFilter } from '../../src/common/filters/api-exception.filter';
 
 export async function createTestApp(moduleRef?: TestingModule): Promise<INestApplication> {
   const module = moduleRef ?? (await createTestModule());
@@ -13,7 +12,6 @@ export async function createTestApp(moduleRef?: TestingModule): Promise<INestApp
   app.use(cookieParser());
 
   app.useGlobalInterceptors(new ApiResponseInterceptor());
-  app.useGlobalFilters(new ApiExceptionFilter());
 
   await app.init();
 

@@ -7,6 +7,8 @@ import { DatabaseConfig, databaseConfig } from './config/database.config';
 import { HealthModule } from './modules/health/health.module';
 import { appConfig } from './config/app.config';
 import { DatabaseModule } from './common/infrastructure/database/database.module';
+import { APP_FILTER } from '@nestjs/core';
+import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 
 @Module({
   imports: [
@@ -39,6 +41,11 @@ import { DatabaseModule } from './common/infrastructure/database/database.module
   ],
 
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: ApiExceptionFilter,
+    },
+  ],
 })
 export class AppModule {}
