@@ -152,7 +152,7 @@ describe('AuthService', () => {
   });
 
   describe('getMe', () => {
-    it('should map JwtPayload to MeResponse correctly', () => {
+    it('should map JwtPayload to MeResponseDto correctly', () => {
       const payload: AccessTokenPayload = {
         sub: 1,
         username: 'testuser',

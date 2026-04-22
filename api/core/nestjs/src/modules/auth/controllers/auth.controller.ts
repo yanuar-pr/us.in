@@ -4,7 +4,7 @@ import { LoginRequestDto } from '../dtos/login.request.dto';
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { JwtAccessGuard } from '../guards/jwt-access.guard';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
-import type { MeResponse } from '../interfaces/me-response.interface';
+import { MeResponseDto } from '../dtos/me.response.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -18,7 +18,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAccessGuard)
-  getMe(@Req() req: { user: AccessTokenPayload }): MeResponse {
+  getMe(@Req() req: { user: AccessTokenPayload }): MeResponseDto {
     return this.authService.getMe(req.user);
   }
 }

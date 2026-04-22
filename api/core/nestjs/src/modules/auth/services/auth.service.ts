@@ -5,7 +5,7 @@ import { UserCredentialsRepository } from '../../users/user-credentials.reposito
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
-import { MeResponse } from '../interfaces/me-response.interface';
+import { MeResponseDto } from '../dtos/me.response.dto';
 import { InvalidCredentialsException } from '../exceptions/auth.exceptions';
 
 @Injectable()
@@ -54,7 +54,7 @@ export class AuthService {
     };
   }
 
-  getMe(payload: AccessTokenPayload): MeResponse {
+  getMe(payload: AccessTokenPayload): MeResponseDto {
     const { sub, username, iat, exp } = payload;
 
     return {
