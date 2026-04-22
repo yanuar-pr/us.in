@@ -1,4 +1,4 @@
-export class LoginResponseDto {
+export class LoginUserDto {
   id!: string;
   displayName!: string;
 }
