@@ -3,33 +3,46 @@ import { Response } from 'express';
 import { ApiErrorResponse } from '../responses/api-error-response.interface';
 import { AppException } from '../exceptions/app.exception';
 import { HTTP_ERROR_CODES } from '../errors/http-error-codes';
+import { DatabaseErrorMapper } from '../infrastructure/database/database-error.mapper';
+import { QueryFailedError } from 'typeorm';
+import { DatabaseException } from '../exceptions/database.exception';
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
+  constructor(private readonly dbErrorMapper: DatabaseErrorMapper) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+    let normalizedException = exception;
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let code: string = HTTP_ERROR_CODES.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let details: unknown = undefined;
 
-    // Handle AppException
-    if (exception instanceof AppException) {
-      status = exception.getStatus();
+    // Handle raw DB errors (READ flow / unexpected)
+    if (normalizedException instanceof QueryFailedError) {
+      const normalized = this.dbErrorMapper.map(normalizedException);
 
-      const exceptionResponse = exception.getResponse() as Record<string, unknown>;
+      normalizedException = new DatabaseException('Database operation failed', normalized);
+    }
+
+    // Handle AppException
+    if (normalizedException instanceof AppException) {
+      status = normalizedException.getStatus();
+
+      const exceptionResponse = normalizedException.getResponse() as Record<string, unknown>;
 
       code = exceptionResponse['code'] as string;
       message = exceptionResponse['message'] as string;
       details = exceptionResponse['details'];
     }
     // Handle generic HttpException (Nest / validation / passport)
-    else if (exception instanceof HttpException) {
-      status = exception.getStatus();
+    else if (normalizedException instanceof HttpException) {
+      status = normalizedException.getStatus();
 
-      const exceptionResponse = exception.getResponse();
+      const exceptionResponse = normalizedException.getResponse();
 
       // Normalize error string
       if (typeof exceptionResponse === 'string') {
