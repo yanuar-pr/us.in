@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersRepository } from '../../users/users.repository';
 import { UserCredentialsRepository } from '../../users/user-credentials.repository';
-import { LoginResult } from '../interfaces/login-result.interface';
+import { LoginResponseDto } from '../dtos/login.response.dto';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 import { MeResponse } from '../interfaces/me-response.interface';
@@ -17,7 +17,7 @@ export class AuthService {
     private readonly passwordHasherService: PasswordHasherService,
   ) {}
 
-  async login(username: string, password: string): Promise<LoginResult> {
+  async login(username: string, password: string): Promise<LoginResponseDto> {
     const user = await this.usersRepository.findOneByUsername(username);
 
     if (!user) {
