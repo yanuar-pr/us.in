@@ -127,7 +127,7 @@ describe('AuthService', () => {
   describe('getMe', () => {
     it('should map JwtPayload to MeResponseDto correctly', () => {
       const payload: AccessTokenPayload = {
-        sub: '1',
+        sub: USER_ID,
         username: 'testuser',
         iat: 1000,
         exp: 2000,
@@ -136,7 +136,7 @@ describe('AuthService', () => {
       const result = service.getMe(payload);
 
       expect(result).toEqual({
-        id: '1',
+        id: USER_ID,
         username: 'testuser',
         issuedAt: 1000,
         expiresAt: 2000,
