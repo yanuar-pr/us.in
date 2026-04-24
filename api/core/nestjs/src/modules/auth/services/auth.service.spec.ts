@@ -3,35 +3,43 @@ import { JwtService } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service';
 import { UsersRepository } from '../../users/repositories/users.repository';
-import { UserCredentialsRepository } from '../../users/repositories/user-credentials.repository';
+// import { UserCredentialsRepository } from '../../users/repositories/user-credentials.repository';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
-import { UserEntity } from '../../users/entities/user.entity';
-import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
+// import { UserEntity } from '../../users/entities/user.entity';
+// import { UserCredentialEntity } from '../../users/entities/user-credential.entity';
 import { PasswordHasher } from '../../../common/security/password-hasher.interface';
 import { JwtRuntimeService } from './jwt-runtime.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 import { InvalidCredentialsException } from '../exceptions/auth.exceptions';
 import { USERS } from '../../../../tests/fixtures/users';
+import { UserLoginRecord } from '../../users/types/user-login.record';
 
 describe('AuthService', () => {
   let service: AuthService;
 
   let jwtService: jest.Mocked<JwtService>;
   let usersRepository: jest.Mocked<UsersRepository>;
-  let credentialsRepository: jest.Mocked<UserCredentialsRepository>;
+  // let credentialsRepository: jest.Mocked<UserCredentialsRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
 
   const tom = USERS.TOM;
   const USER_ID = '1';
 
-  const MOCK_USER: Partial<UserEntity> = {
+  // const MOCK_USER: Partial<UserEntity> = {
+  //   id: USER_ID,
+  //   username: tom.username,
+  //   display_name: tom.displayName,
+  // };
+
+  // const MOCK_CREDENTIAL: Partial<UserCredentialEntity> = {
+  //   user_id: USER_ID,
+  //   password_hash: 'hashed-password',
+  // };
+
+  const MOCK_LOGIN_RECORD: UserLoginRecord = {
     id: USER_ID,
     username: tom.username,
     display_name: tom.displayName,
-  };
-
-  const MOCK_CREDENTIAL: Partial<UserCredentialEntity> = {
-    user_id: USER_ID,
     password_hash: 'hashed-password',
   };
 
@@ -43,14 +51,21 @@ describe('AuthService', () => {
           provide: JwtService,
           useValue: { signAsync: jest.fn() },
         },
+        // {
+        //   provide: UsersRepository,
+        //   useValue: { findOneByUsername: jest.fn() },
+        // },
+        // {
+        //   provide: UserCredentialsRepository,
+        //   useValue: { findOneByUserId: jest.fn() },
+        // },
         {
           provide: UsersRepository,
-          useValue: { findOneByUsername: jest.fn() },
+          useValue: {
+            findLoginRecordByUsername: jest.fn(),
+          },
         },
-        {
-          provide: UserCredentialsRepository,
-          useValue: { findOneByUserId: jest.fn() },
-        },
+
         {
           provide: PasswordHasherService,
           useValue: {
@@ -72,7 +87,7 @@ describe('AuthService', () => {
 
     jwtService = module.get(JwtService);
     usersRepository = module.get(UsersRepository);
-    credentialsRepository = module.get(UserCredentialsRepository);
+    // credentialsRepository = module.get(UserCredentialsRepository);
     passwordHasherService = module.get(PasswordHasherService);
   });
 
@@ -82,11 +97,12 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should login successfully with valid credentials', async () => {
-      usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
+      // usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
 
-      credentialsRepository.findOneByUserId.mockResolvedValue(
-        MOCK_CREDENTIAL as UserCredentialEntity,
-      );
+      // credentialsRepository.findOneByUserId.mockResolvedValue(
+      //   MOCK_CREDENTIAL as UserCredentialEntity,
+      // );
+      usersRepository.findLoginRecordByUsername.mockResolvedValue(MOCK_LOGIN_RECORD);
 
       const mockHasher: Partial<jest.Mocked<PasswordHasher>> = {
         hash: jest.fn(),
@@ -115,29 +131,31 @@ describe('AuthService', () => {
     });
 
     it('should throw when user not found', async () => {
-      usersRepository.findOneByUsername.mockResolvedValue(null);
+      // usersRepository.findOneByUsername.mockResolvedValue(null);
+      usersRepository.findLoginRecordByUsername.mockResolvedValue(null);
 
       await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
     });
 
-    it('should throw when credential not found', async () => {
-      usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
+    // it('should throw when credential not found', async () => {
+    //   usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
 
-      credentialsRepository.findOneByUserId.mockResolvedValue(null);
+    //   credentialsRepository.findOneByUserId.mockResolvedValue(null);
 
-      await expect(service.login(tom.username, tom.password)).rejects.toThrow(
-        new InvalidCredentialsException(),
-      );
-    });
+    //   await expect(service.login(tom.username, tom.password)).rejects.toThrow(
+    //     new InvalidCredentialsException(),
+    //   );
+    // });
 
     it('should throw when password invalid', async () => {
-      usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
+      // usersRepository.findOneByUsername.mockResolvedValue(MOCK_USER as UserEntity);
 
-      credentialsRepository.findOneByUserId.mockResolvedValue(
-        MOCK_CREDENTIAL as UserCredentialEntity,
-      );
+      // credentialsRepository.findOneByUserId.mockResolvedValue(
+      //   MOCK_CREDENTIAL as UserCredentialEntity,
+      // );
+      usersRepository.findLoginRecordByUsername.mockResolvedValue(MOCK_LOGIN_RECORD);
 
       const mockHasher: Partial<jest.Mocked<PasswordHasher>> = {
         verify: jest.fn().mockResolvedValue(false),
