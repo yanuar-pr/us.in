@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UsersRepository } from '../../users/users.repository';
-import { UserCredentialsRepository } from '../../users/user-credentials.repository';
+import { UsersRepository } from '../../users/repositories/users.repository';
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
@@ -13,34 +12,27 @@ export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
-    private readonly userCredentialsRepository: UserCredentialsRepository,
     private readonly passwordHasherService: PasswordHasherService,
   ) {}
 
   async login(username: string, password: string): Promise<LoginResponseDto> {
-    const user = await this.usersRepository.findOneByUsername(username);
+    const loginRec = await this.usersRepository.findLoginRecordByUsername(username);
 
-    if (!user) {
+    if (!loginRec) {
       throw new InvalidCredentialsException();
     }
 
-    const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
+    const hasher = this.passwordHasherService.getByHash(loginRec.password_hash);
 
-    if (!credential) {
-      throw new InvalidCredentialsException();
-    }
-
-    const hasher = this.passwordHasherService.getByHash(credential.password_hash);
-
-    const valid = await hasher.verify(credential.password_hash, password);
+    const valid = await hasher.verify(loginRec.password_hash, password);
 
     if (!valid) {
       throw new InvalidCredentialsException();
     }
 
     const payload = {
-      sub: user.id,
-      username: user.username,
+      sub: loginRec.id,
+      username: loginRec.username,
     };
 
     const accessToken = await this.jwtService.signAsync(payload);
@@ -48,8 +40,8 @@ export class AuthService {
     return {
       accessToken,
       user: {
-        id: user.id,
-        displayName: user.display_name,
+        id: loginRec.id,
+        displayName: loginRec.display_name,
       },
     };
   }
