@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service';
 import { UsersRepository } from '../../users/repositories/users.repository';
-import { UserCredentialsRepository } from '../../users/user-credentials.repository';
+import { UserCredentialsRepository } from '../../users/repositories/user-credentials.repository';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { UserEntity } from '../../users/entities/user.entity';
 import { UserCredentialEntity } from '../../users/entities/user-credential.entity';

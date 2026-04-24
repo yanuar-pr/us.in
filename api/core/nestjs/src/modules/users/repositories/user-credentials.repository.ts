@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserCredentialEntity } from './entities/user-credential.entity';
+import { UserCredentialEntity } from '../entities/user-credential.entity';
 
 @Injectable()
 export class UserCredentialsRepository {
