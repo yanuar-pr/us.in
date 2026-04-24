@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToOne,
 } from 'typeorm';
+import { UserCredentialEntity } from './user-credential.entity';
 
 @Entity({ name: 'users' })
 export class UserEntity {
@@ -22,4 +24,7 @@ export class UserEntity {
 
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at!: Date;
+
+  @OneToOne(() => UserCredentialEntity, (credential) => credential.user)
+  credential?: UserCredentialEntity;
 }
