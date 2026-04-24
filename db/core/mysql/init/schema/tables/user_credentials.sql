@@ -1,4 +1,4 @@
-CREATE TABLE user_credentials (
+CREATE TABLE IF NOT EXISTS user_credentials (
   id BIGINT NOT NULL AUTO_INCREMENT,
   user_id BIGINT NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
