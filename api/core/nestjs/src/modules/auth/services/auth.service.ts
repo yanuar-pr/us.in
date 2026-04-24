@@ -18,29 +18,34 @@ export class AuthService {
   ) {}
 
   async login(username: string, password: string): Promise<LoginResponseDto> {
-    const user = await this.usersRepository.findOneByUsername(username);
+    // const user = await this.usersRepository.findOneByUsername(username);
 
-    if (!user) {
+    // if (!user) {
+    //   throw new InvalidCredentialsException();
+    // }
+
+    // const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
+
+    // if (!credential) {
+    //   throw new InvalidCredentialsException();
+    // }
+    const loginRec = await this.usersRepository.findLoginRecordByUsername(username);
+
+    if (!loginRec) {
       throw new InvalidCredentialsException();
     }
 
-    const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
+    const hasher = this.passwordHasherService.getByHash(loginRec.password_hash);
 
-    if (!credential) {
-      throw new InvalidCredentialsException();
-    }
-
-    const hasher = this.passwordHasherService.getByHash(credential.password_hash);
-
-    const valid = await hasher.verify(credential.password_hash, password);
+    const valid = await hasher.verify(loginRec.password_hash, password);
 
     if (!valid) {
       throw new InvalidCredentialsException();
     }
 
     const payload = {
-      sub: user.id,
-      username: user.username,
+      sub: loginRec.id,
+      username: loginRec.username,
     };
 
     const accessToken = await this.jwtService.signAsync(payload);
@@ -48,8 +53,8 @@ export class AuthService {
     return {
       accessToken,
       user: {
-        id: user.id,
-        displayName: user.display_name,
+        id: loginRec.id,
+        displayName: loginRec.display_name,
       },
     };
   }
