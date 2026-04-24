@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UsersRepository } from '../../users/users.repository';
+import { UsersRepository } from '../../users/repositories/users.repository';
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';

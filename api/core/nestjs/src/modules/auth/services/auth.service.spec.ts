@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service';
-import { UsersRepository } from '../../users/users.repository';
+import { UsersRepository } from '../../users/repositories/users.repository';
 import { UserCredentialsRepository } from '../../users/user-credentials.repository';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { UserEntity } from '../../users/entities/user.entity';
