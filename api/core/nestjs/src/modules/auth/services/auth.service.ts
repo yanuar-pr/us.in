@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersRepository } from '../../users/users.repository';
-import { UserCredentialsRepository } from '../../users/user-credentials.repository';
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
@@ -13,22 +12,10 @@ export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
-    private readonly userCredentialsRepository: UserCredentialsRepository,
     private readonly passwordHasherService: PasswordHasherService,
   ) {}
 
   async login(username: string, password: string): Promise<LoginResponseDto> {
-    // const user = await this.usersRepository.findOneByUsername(username);
-
-    // if (!user) {
-    //   throw new InvalidCredentialsException();
-    // }
-
-    // const credential = await this.userCredentialsRepository.findOneByUserId(user.id);
-
-    // if (!credential) {
-    //   throw new InvalidCredentialsException();
-    // }
     const loginRec = await this.usersRepository.findLoginRecordByUsername(username);
 
     if (!loginRec) {
