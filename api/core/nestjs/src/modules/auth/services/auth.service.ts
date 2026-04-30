@@ -30,12 +30,7 @@ export class AuthService {
       throw new InvalidCredentialsException();
     }
 
-    const payload = {
-      sub: loginRec.id,
-      username: loginRec.username,
-    };
-
-    const accessToken = await this.jwtService.signAsync(payload);
+    const accessToken = await this.generateAccessToken(loginRec.id, loginRec.username);
 
     return {
       accessToken,
@@ -59,5 +54,14 @@ export class AuthService {
 
   async hashPasswordForNewUser(password: string): Promise<string> {
     return this.passwordHasherService.getDefault().hash(password);
+  }
+
+  private async generateAccessToken(sub: string, username: string): Promise<string> {
+    const payload = {
+      sub,
+      username,
+    };
+
+    return this.jwtService.signAsync(payload);
   }
 }
