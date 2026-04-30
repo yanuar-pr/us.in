@@ -16,10 +16,6 @@ export class CookieRuntimeService {
     this.secure = config.getOrThrow<boolean>('cookie.secure');
   }
 
-  isSecure(): boolean {
-    return this.secure;
-  }
-
   setRefreshTokenCookie(res: Response, refreshToken: string): void {
     res.cookie(AUTH_CONFIG.COOKIE_NAME, refreshToken, this.getRefreshTokenCookieOptions());
   }
