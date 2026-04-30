@@ -14,6 +14,12 @@ export interface AuthConfig {
       issuer: string;
       audience: string;
     };
+    refresh: {
+      secret: string;
+      expiresIn: StringValue;
+      issuer: string;
+      audience: string;
+    };
   };
 }
 
@@ -29,12 +35,21 @@ export const authConfig = (): AuthConfig => {
   // cookie
   const secure = toBoolean(getEnv('COOKIE_SECURE'));
 
+  // access
   const accessExpiresInRaw = getEnv('JWT_ACCESS_EXPIRES_IN');
   const accessExpiresIn = parseDuration('JWT_ACCESS_EXPIRES_IN', accessExpiresInRaw);
 
   const accessSecret = getEnv('JWT_ACCESS_SECRET');
   const accessIssuer = getEnv('JWT_ACCESS_ISSUER');
   const accessAudience = getEnv('JWT_ACCESS_AUDIENCE');
+
+  // refresh
+  const refreshExpiresInRaw = getEnv('JWT_REFRESH_EXPIRES_IN');
+  const refreshExpiresIn = parseDuration('JWT_REFRESH_EXPIRES_IN', refreshExpiresInRaw);
+
+  const refreshSecret = getEnv('JWT_REFRESH_SECRET');
+  const refreshIssuer = getEnv('JWT_REFRESH_ISSUER');
+  const refreshAudience = getEnv('JWT_REFRESH_AUDIENCE');
 
   return {
     cookie: {
@@ -46,6 +61,12 @@ export const authConfig = (): AuthConfig => {
         expiresIn: accessExpiresIn,
         issuer: accessIssuer,
         audience: accessAudience,
+      },
+      refresh: {
+        secret: refreshSecret,
+        expiresIn: refreshExpiresIn,
+        issuer: refreshIssuer,
+        audience: refreshAudience,
       },
     },
   };
