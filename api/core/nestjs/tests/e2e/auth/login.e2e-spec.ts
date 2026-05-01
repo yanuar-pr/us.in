@@ -77,12 +77,12 @@ describe('Auth Login', () => {
     expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
     expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
-    const payload = decodedAccess as AccessTokenPayload;
-    expect(payload.iat).toBeDefined();
-    expect(payload.exp).toBeDefined();
+    const accessPayload = decodedAccess as AccessTokenPayload;
+    expect(accessPayload.iat).toBeDefined();
+    expect(accessPayload.exp).toBeDefined();
 
     // TTL validation (config correctness)
-    const ttl = (payload.exp as number) - (payload.iat as number);
+    const ttl = (accessPayload.exp as number) - (accessPayload.iat as number);
 
     const expiresIn = jwtRuntimeService.getAccessExpiresIn();
     const expectedTtl = ms(expiresIn) / 1000;
