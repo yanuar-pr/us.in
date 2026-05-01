@@ -64,20 +64,20 @@ describe('Auth Login', () => {
     expect(user['displayName']).toBe(tom.displayName);
 
     // ---- Decode access token ----
-    const decoded = jwtService.decode<unknown>(accessToken);
+    const decodedAccess = jwtService.decode<unknown>(accessToken);
 
-    expect(decoded).not.toBeNull();
-    expect(typeof decoded).toBe('object');
-    expect(decoded).toHaveProperty('iat');
-    expect(decoded).toHaveProperty('exp');
-    expect(decoded).toHaveProperty('iss');
-    expect(decoded).toHaveProperty('aud');
+    expect(decodedAccess).not.toBeNull();
+    expect(typeof decodedAccess).toBe('object');
+    expect(decodedAccess).toHaveProperty('iat');
+    expect(decodedAccess).toHaveProperty('exp');
+    expect(decodedAccess).toHaveProperty('iss');
+    expect(decodedAccess).toHaveProperty('aud');
 
-    const claims = decoded as Record<string, unknown>;
+    const claims = decodedAccess as Record<string, unknown>;
     expect(claims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
     expect(claims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
-    const payload = decoded as AccessTokenPayload;
+    const payload = decodedAccess as AccessTokenPayload;
     expect(payload.iat).toBeDefined();
     expect(payload.exp).toBeDefined();
 
