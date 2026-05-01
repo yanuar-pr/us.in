@@ -82,12 +82,12 @@ describe('AuthService', () => {
 
       passwordHasherService.getByHash.mockReturnValue(mockHasher as PasswordHasher);
 
-      jwtService.signAsync.mockResolvedValue('mock-token');
+      jwtService.signAsync.mockResolvedValue('mock-access-token');
 
       const result = await service.login(tom.username, tom.password);
 
       expect(result).toEqual({
-        accessToken: 'mock-token',
+        accessToken: 'mock-access-token',
         user: {
           id: USER_ID,
           displayName: tom.displayName,
