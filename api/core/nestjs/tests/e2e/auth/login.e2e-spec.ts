@@ -45,6 +45,10 @@ describe('Auth Login', () => {
 
     // ---- Body contract ----
     const data = getData(res);
+
+    // access token
+    expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
+    expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
     const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
 
     // user
@@ -59,7 +63,7 @@ describe('Auth Login', () => {
     expect(typeof user['displayName']).toBe('string');
     expect(user['displayName']).toBe(tom.displayName);
 
-    // ---- Decode token ----
+    // ---- Decode access token ----
     const decoded = jwtService.decode<unknown>(accessToken);
 
     expect(decoded).not.toBeNull();
@@ -77,7 +81,7 @@ describe('Auth Login', () => {
     expect(payload.iat).toBeDefined();
     expect(payload.exp).toBeDefined();
 
-    // ---- TTL validation (config correctness) ----
+    // TTL validation (config correctness)
     const ttl = (payload.exp as number) - (payload.iat as number);
 
     const expiresIn = jwtRuntimeService.getAccessExpiresIn();
