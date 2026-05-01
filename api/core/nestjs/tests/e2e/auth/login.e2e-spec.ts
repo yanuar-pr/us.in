@@ -73,9 +73,9 @@ describe('Auth Login', () => {
     expect(decodedAccess).toHaveProperty('iss');
     expect(decodedAccess).toHaveProperty('aud');
 
-    const claims = decodedAccess as Record<string, unknown>;
-    expect(claims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
-    expect(claims['aud']).toBe(jwtRuntimeService.getAccessAudience());
+    const accessClaims = decodedAccess as Record<string, unknown>;
+    expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
+    expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
     const payload = decodedAccess as AccessTokenPayload;
     expect(payload.iat).toBeDefined();
