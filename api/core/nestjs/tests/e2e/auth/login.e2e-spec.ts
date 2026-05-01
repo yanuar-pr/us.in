@@ -82,12 +82,12 @@ describe('Auth Login', () => {
     expect(accessPayload.exp).toBeDefined();
 
     // TTL validation (config correctness)
-    const ttl = (accessPayload.exp as number) - (accessPayload.iat as number);
+    const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
 
-    const expiresIn = jwtRuntimeService.getAccessExpiresIn();
-    const expectedTtl = ms(expiresIn) / 1000;
+    const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
+    const expectedAccessTtl = ms(accessExpiresIn) / 1000;
 
-    expect(ttl).toBe(expectedTtl);
+    expect(accessTtl).toBe(expectedAccessTtl);
   });
 
   it(`POST ${ENDPOINTS.AUTH.LOGIN} - wrong password`, async () => {
