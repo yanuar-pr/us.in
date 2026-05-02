@@ -101,6 +101,8 @@ describe('Auth Login', () => {
 
     expect(decodedAccess).not.toBeNull();
     expect(typeof decodedAccess).toBe('object');
+    expect(decodedAccess).toHaveProperty('sub');
+    expect(decodedAccess).toHaveProperty('username');
     expect(decodedAccess).toHaveProperty('iat');
     expect(decodedAccess).toHaveProperty('exp');
     expect(decodedAccess).toHaveProperty('iss');
@@ -111,6 +113,8 @@ describe('Auth Login', () => {
     expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
     const accessPayload = decodedAccess as AccessTokenPayload;
+    expect(accessClaims.sub).toBe(user['id']);
+    expect(accessClaims.username).toBe(tom.username);
     expect(accessPayload.iat).toBeDefined();
     expect(accessPayload.exp).toBeDefined();
 
