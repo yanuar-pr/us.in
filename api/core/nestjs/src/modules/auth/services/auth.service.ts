@@ -37,7 +37,6 @@ export class AuthService {
     }
 
     const accessToken = await this.generateAccessToken(loginRec.id, loginRec.username);
-    // const refreshToken = await this.generateRefreshToken(loginRec.id);
 
     const refreshPayload = this.buildRefreshTokenPayload(loginRec.id);
     const refreshToken = await this.generateRefreshToken(refreshPayload);
@@ -117,20 +116,4 @@ export class AuthService {
   private hashRefreshToken(refreshToken: string): string {
     return createHash('sha256').update(refreshToken).digest('hex');
   }
-
-  // private async generateRefreshToken(sub: string): Promise<string> {
-  //   const payload = {
-  //     sub,
-  //     jti: randomUUID(),
-  //   };
-
-  //   const options = {
-  //     secret: this.jwtRuntime.getRefreshSecret(),
-  //     expiresIn: this.jwtRuntime.getRefreshExpiresIn(),
-  //     issuer: this.jwtRuntime.getRefreshIssuer(),
-  //     audience: this.jwtRuntime.getRefreshAudience(),
-  //   };
-
-  //   return this.jwtService.signAsync(payload, options);
-  // }
 }
