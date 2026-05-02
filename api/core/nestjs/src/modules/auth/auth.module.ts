@@ -12,10 +12,12 @@ import { UserEntity } from '../users/entities/user.entity';
 import { UserCredentialEntity } from '../users/entities/user-credential.entity';
 import { SecurityModule } from '../../common/security/security.module';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
+import { RefreshSessionEntity } from './entities/refresh-session.entity';
+import { RefreshSessionsRepository } from './repositories/refresh-sessions.repository';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([UserEntity, UserCredentialEntity]),
+    TypeOrmModule.forFeature([UserEntity, UserCredentialEntity, RefreshSessionEntity]),
     JwtRuntimeModule,
     JwtModule.registerAsync({
       imports: [JwtRuntimeModule],
@@ -40,6 +42,7 @@ import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
     AuthService,
     UsersRepository,
     UserCredentialsRepository,
+    RefreshSessionsRepository,
     CookieRuntimeService,
     JwtAccessStrategy,
   ],
