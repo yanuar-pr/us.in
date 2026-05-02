@@ -55,6 +55,10 @@ describe('AuthService', () => {
           useValue: {
             getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
             getAccessSecret: jest.fn().mockReturnValue('test-secret'),
+            getRefreshExpiresIn: jest.fn().mockReturnValue('7d'),
+            getRefreshSecret: jest.fn().mockReturnValue('test-refresh-secret'),
+            getRefreshIssuer: jest.fn().mockReturnValue('test-refresh-issuer'),
+            getRefreshAudience: jest.fn().mockReturnValue('test-refresh-audience'),
           },
         },
       ],
@@ -82,12 +86,15 @@ describe('AuthService', () => {
 
       passwordHasherService.getByHash.mockReturnValue(mockHasher as PasswordHasher);
 
-      jwtService.signAsync.mockResolvedValue('mock-token');
+      jwtService.signAsync
+        .mockResolvedValueOnce('mock-access-token')
+        .mockResolvedValueOnce('mock-refresh-token');
 
       const result = await service.login(tom.username, tom.password);
 
       expect(result).toEqual({
-        accessToken: 'mock-token',
+        accessToken: 'mock-access-token',
+        refreshToken: 'mock-refresh-token',
         user: {
           id: USER_ID,
           displayName: tom.displayName,
@@ -99,6 +106,21 @@ describe('AuthService', () => {
         sub: USER_ID,
         username: tom.username,
       });
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(jwtService.signAsync).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          sub: USER_ID,
+        }),
+        {
+          secret: 'test-refresh-secret',
+          expiresIn: '7d',
+          issuer: 'test-refresh-issuer',
+          audience: 'test-refresh-audience',
+        },
+      );
+      expect(jwtService.signAsync.mock.calls[1]?.[0]).toHaveProperty('jti', expect.any(String));
     });
 
     it('should throw when user not found', async () => {
