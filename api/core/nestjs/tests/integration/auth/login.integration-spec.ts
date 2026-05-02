@@ -29,15 +29,15 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
     expect(result.user.displayName).toBe(tom.displayName);
     expect(result.accessToken).toBeDefined();
 
-    // ---- Decode token ----
-    const decoded = jwtService.decode<unknown>(result.accessToken);
+    // ---- Decode access token ----
+    const decodedAccess = jwtService.decode<unknown>(result.accessToken);
 
-    expect(decoded).not.toBeNull();
-    expect(typeof decoded).toBe('object');
-    expect(decoded).toHaveProperty('iat');
-    expect(decoded).toHaveProperty('exp');
-    expect(decoded).toHaveProperty('iss');
-    expect(decoded).toHaveProperty('aud');
+    expect(decodedAccess).not.toBeNull();
+    expect(typeof decodedAccess).toBe('object');
+    expect(decodedAccess).toHaveProperty('iat');
+    expect(decodedAccess).toHaveProperty('exp');
+    expect(decodedAccess).toHaveProperty('iss');
+    expect(decodedAccess).toHaveProperty('aud');
   });
 
   it('should throw when password is wrong', async () => {
