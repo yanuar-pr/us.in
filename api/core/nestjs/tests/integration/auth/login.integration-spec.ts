@@ -3,11 +3,15 @@ import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
 import { JwtService } from '@nestjs/jwt';
 import { USERS } from '../../fixtures/users';
+import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
+import ms from 'ms';
+import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 
 describe('AuthService Integration (MVP - Seed Based)', () => {
   let service: AuthService;
   let moduleRef: TestingModule;
   let jwtService: JwtService;
+  let jwtRuntimeService: JwtRuntimeService;
 
   const tom = USERS.TOM;
   const INVALID_PASSWORD = 'wrong-password';
@@ -15,6 +19,7 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
   beforeAll(async () => {
     moduleRef = await createTestModule();
     jwtService = moduleRef.get(JwtService);
+    jwtRuntimeService = moduleRef.get(JwtRuntimeService);
     service = moduleRef.get(AuthService);
   });
 
@@ -34,10 +39,30 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
 
     expect(decodedAccess).not.toBeNull();
     expect(typeof decodedAccess).toBe('object');
+    expect(decodedAccess).toHaveProperty('sub');
+    expect(decodedAccess).toHaveProperty('username');
     expect(decodedAccess).toHaveProperty('iat');
     expect(decodedAccess).toHaveProperty('exp');
     expect(decodedAccess).toHaveProperty('iss');
     expect(decodedAccess).toHaveProperty('aud');
+
+    const accessClaims = decodedAccess as Record<string, unknown>;
+    expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
+    expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
+
+    const accessPayload = decodedAccess as AccessTokenPayload;
+    expect(accessClaims.sub).toBe(result.user.id);
+    expect(accessClaims.username).toBe(tom.username);
+    expect(accessPayload.iat).toBeDefined();
+    expect(accessPayload.exp).toBeDefined();
+
+    // TTL validation (config correctness)
+    const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
+
+    const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
+    const expectedAccessTtl = ms(accessExpiresIn) / 1000;
+
+    expect(accessTtl).toBe(expectedAccessTtl);
   });
 
   it('should throw when password is wrong', async () => {
