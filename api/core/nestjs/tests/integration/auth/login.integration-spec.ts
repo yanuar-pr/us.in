@@ -6,6 +6,7 @@ import { USERS } from '../../fixtures/users';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
+import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 
 describe('AuthService Integration (MVP - Seed Based)', () => {
   let service: AuthService;
@@ -63,6 +64,34 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
     const expectedAccessTtl = ms(accessExpiresIn) / 1000;
 
     expect(accessTtl).toBe(expectedAccessTtl);
+
+    // ---- Decode refresh token ----
+    const decodedRefresh = jwtService.decode<unknown>(result.refreshToken);
+
+    expect(decodedRefresh).not.toBeNull();
+    expect(typeof decodedRefresh).toBe('object');
+    expect(decodedRefresh).toHaveProperty('sub');
+    expect(decodedRefresh).toHaveProperty('jti');
+    expect(decodedRefresh).toHaveProperty('iat');
+    expect(decodedRefresh).toHaveProperty('exp');
+    expect(decodedRefresh).toHaveProperty('iss');
+    expect(decodedRefresh).toHaveProperty('aud');
+
+    const refreshPayload = decodedRefresh as RefreshTokenPayload;
+    expect(refreshPayload.sub).toBe(result.user.id);
+    expect(typeof refreshPayload.jti).toBe('string');
+    expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+    expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
+    expect(refreshPayload.iat).toBeDefined();
+    expect(refreshPayload.exp).toBeDefined();
+
+    // TTL validation (config correctness)
+    const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
+
+    const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
+    const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
+
+    expect(refreshTtl).toBe(expectedRefreshTtl);
   });
 
   it('should throw when password is wrong', async () => {
