@@ -30,6 +30,11 @@ describe('AuthService', () => {
     password_hash: 'hashed-password',
   };
 
+  const MOCK_TOKENS = {
+    access: 'mock-access-token',
+    refresh: 'mock-refresh-token',
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -96,8 +101,8 @@ describe('AuthService', () => {
       passwordHasherService.getByHash.mockReturnValue(mockHasher as PasswordHasher);
 
       jwtService.signAsync
-        .mockResolvedValueOnce('mock-access-token')
-        .mockResolvedValueOnce('mock-refresh-token');
+        .mockResolvedValueOnce(MOCK_TOKENS.access)
+        .mockResolvedValueOnce(MOCK_TOKENS.refresh);
       jwtService.decode.mockReturnValue({
         sub: USER_ID,
         jti: 'mock-jti',
@@ -107,8 +112,8 @@ describe('AuthService', () => {
       const result = await service.login(tom.username, tom.password);
 
       expect(result).toEqual({
-        accessToken: 'mock-access-token',
-        refreshToken: 'mock-refresh-token',
+        accessToken: MOCK_TOKENS.access,
+        refreshToken: MOCK_TOKENS.refresh,
         user: {
           id: USER_ID,
           displayName: tom.displayName,
@@ -140,7 +145,7 @@ describe('AuthService', () => {
       expect(refreshSessionsRepository.createLoginSession).toHaveBeenCalledWith({
         userId: USER_ID,
         jti: expect.any(String) as string,
-        refreshTokenHash: createHash('sha256').update('mock-refresh-token').digest('hex'),
+        refreshTokenHash: createHash('sha256').update(MOCK_TOKENS.refresh).digest('hex'),
         expiresAt: new Date(2000 * 1000),
       });
     });
