@@ -41,6 +41,13 @@ describe('AuthService', () => {
     exp: 3000,
   };
 
+  const MOCK_JWT_RUNTIME = {
+    refreshSecret: 'test-refresh-secret',
+    refreshExpiresIn: '7d',
+    refreshIssuer: 'test-refresh-issuer',
+    refreshAudience: 'test-refresh-audience',
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -68,10 +75,10 @@ describe('AuthService', () => {
           useValue: {
             getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
             getAccessSecret: jest.fn().mockReturnValue('test-secret'),
-            getRefreshExpiresIn: jest.fn().mockReturnValue('7d'),
-            getRefreshSecret: jest.fn().mockReturnValue('test-refresh-secret'),
-            getRefreshIssuer: jest.fn().mockReturnValue('test-refresh-issuer'),
-            getRefreshAudience: jest.fn().mockReturnValue('test-refresh-audience'),
+            getRefreshExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshExpiresIn),
+            getRefreshSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshSecret),
+            getRefreshIssuer: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshIssuer),
+            getRefreshAudience: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshAudience),
           },
         },
         {
@@ -139,10 +146,10 @@ describe('AuthService', () => {
           sub: MOCK_REFRESH_DECODED.sub,
         }),
         {
-          secret: 'test-refresh-secret',
-          expiresIn: '7d',
-          issuer: 'test-refresh-issuer',
-          audience: 'test-refresh-audience',
+          secret: MOCK_JWT_RUNTIME.refreshSecret,
+          expiresIn: MOCK_JWT_RUNTIME.refreshExpiresIn,
+          issuer: MOCK_JWT_RUNTIME.refreshIssuer,
+          audience: MOCK_JWT_RUNTIME.refreshAudience,
         },
       );
       expect(jwtService.signAsync.mock.calls[1]?.[0]).toHaveProperty('jti', expect.any(String));
