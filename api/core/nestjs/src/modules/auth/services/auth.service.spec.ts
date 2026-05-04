@@ -35,6 +35,12 @@ describe('AuthService', () => {
     refresh: 'mock-refresh-token',
   };
 
+  const MOCK_REFRESH_DECODED = {
+    sub: USER_ID,
+    jti: 'decoded-jti',
+    exp: 3000,
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -104,9 +110,9 @@ describe('AuthService', () => {
         .mockResolvedValueOnce(MOCK_TOKENS.access)
         .mockResolvedValueOnce(MOCK_TOKENS.refresh);
       jwtService.decode.mockReturnValue({
-        sub: USER_ID,
-        jti: 'mock-jti',
-        exp: 2000,
+        sub: MOCK_REFRESH_DECODED.sub,
+        jti: MOCK_REFRESH_DECODED.jti,
+        exp: MOCK_REFRESH_DECODED.exp,
       });
 
       const result = await service.login(tom.username, tom.password);
@@ -130,7 +136,7 @@ describe('AuthService', () => {
       expect(jwtService.signAsync).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
-          sub: USER_ID,
+          sub: MOCK_REFRESH_DECODED.sub,
         }),
         {
           secret: 'test-refresh-secret',
@@ -141,12 +147,14 @@ describe('AuthService', () => {
       );
       expect(jwtService.signAsync.mock.calls[1]?.[0]).toHaveProperty('jti', expect.any(String));
 
+      const refreshPayload = jwtService.signAsync.mock.calls[1]?.[0] as { jti: string };
+
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(refreshSessionsRepository.createLoginSession).toHaveBeenCalledWith({
         userId: USER_ID,
-        jti: expect.any(String) as string,
+        jti: refreshPayload.jti,
         refreshTokenHash: createHash('sha256').update(MOCK_TOKENS.refresh).digest('hex'),
-        expiresAt: new Date(2000 * 1000),
+        expiresAt: new Date(MOCK_REFRESH_DECODED.exp * 1000),
       });
     });
 
