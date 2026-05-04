@@ -15,6 +15,8 @@ import { AUTH } from '../../constants/auth.constants';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
 import type { Response } from 'superagent';
+import { DataSource } from 'typeorm';
+import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 
 function extractRefreshTokenCookie(res: Response): string {
   expect(res.headers).toHaveProperty('set-cookie');
@@ -51,6 +53,8 @@ describe('Auth Login', () => {
   let httpServer: Server;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
+  let dataSource: DataSource;
+  let createdRefreshSessionJtis: string[] = [];
 
   const tom = USERS.TOM;
 
@@ -61,6 +65,17 @@ describe('Auth Login', () => {
 
     jwtService = moduleRef.get(JwtService);
     jwtRuntimeService = moduleRef.get(JwtRuntimeService);
+    dataSource = moduleRef.get(DataSource);
+  });
+
+  afterEach(async () => {
+    const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
+
+    for (const jti of createdRefreshSessionJtis) {
+      await refreshSessionRepository.delete({ jti });
+    }
+
+    createdRefreshSessionJtis = [];
   });
 
   afterAll(async () => {
@@ -146,6 +161,7 @@ describe('Auth Login', () => {
     expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
     expect(refreshPayload.iat).toBeDefined();
     expect(refreshPayload.exp).toBeDefined();
+    createdRefreshSessionJtis.push(refreshPayload.jti);
 
     // TTL validation (config correctness)
     const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
