@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
-
+import { createHash } from 'crypto';
 import { AuthService } from './auth.service';
 import { UsersRepository } from '../../users/repositories/users.repository';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
@@ -10,6 +10,7 @@ import { AccessTokenPayload } from '../interfaces/access-token-payload.interface
 import { InvalidCredentialsException } from '../exceptions/auth.exceptions';
 import { USERS } from '../../../../tests/fixtures/users';
 import { UserLoginRecord } from '../../users/types/user-login.record';
+import { RefreshSessionsRepository } from '../repositories/refresh-sessions.repository';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -17,6 +18,7 @@ describe('AuthService', () => {
   let jwtService: jest.Mocked<JwtService>;
   let usersRepository: jest.Mocked<UsersRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
+  let refreshSessionsRepository: jest.Mocked<RefreshSessionsRepository>;
 
   const tom = USERS.TOM;
   const USER_ID = '1';
@@ -34,7 +36,7 @@ describe('AuthService', () => {
         AuthService,
         {
           provide: JwtService,
-          useValue: { signAsync: jest.fn() },
+          useValue: { signAsync: jest.fn(), decode: jest.fn() },
         },
         {
           provide: UsersRepository,
@@ -61,6 +63,12 @@ describe('AuthService', () => {
             getRefreshAudience: jest.fn().mockReturnValue('test-refresh-audience'),
           },
         },
+        {
+          provide: RefreshSessionsRepository,
+          useValue: {
+            createLoginSession: jest.fn(),
+          },
+        },
       ],
     }).compile();
 
@@ -69,6 +77,7 @@ describe('AuthService', () => {
     jwtService = module.get(JwtService);
     usersRepository = module.get(UsersRepository);
     passwordHasherService = module.get(PasswordHasherService);
+    refreshSessionsRepository = module.get(RefreshSessionsRepository);
   });
 
   afterEach(() => {
@@ -89,6 +98,11 @@ describe('AuthService', () => {
       jwtService.signAsync
         .mockResolvedValueOnce('mock-access-token')
         .mockResolvedValueOnce('mock-refresh-token');
+      jwtService.decode.mockReturnValue({
+        sub: USER_ID,
+        jti: 'mock-jti',
+        exp: 2000,
+      });
 
       const result = await service.login(tom.username, tom.password);
 
@@ -121,6 +135,14 @@ describe('AuthService', () => {
         },
       );
       expect(jwtService.signAsync.mock.calls[1]?.[0]).toHaveProperty('jti', expect.any(String));
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(refreshSessionsRepository.createLoginSession).toHaveBeenCalledWith({
+        userId: USER_ID,
+        jti: expect.any(String) as string,
+        refreshTokenHash: createHash('sha256').update('mock-refresh-token').digest('hex'),
+        expiresAt: new Date(2000 * 1000),
+      });
     });
 
     it('should throw when user not found', async () => {
@@ -129,6 +151,9 @@ describe('AuthService', () => {
       await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(refreshSessionsRepository.createLoginSession).not.toHaveBeenCalled();
     });
 
     it('should throw when password invalid', async () => {
@@ -143,6 +168,9 @@ describe('AuthService', () => {
       await expect(service.login(tom.username, tom.password)).rejects.toThrow(
         new InvalidCredentialsException(),
       );
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(refreshSessionsRepository.createLoginSession).not.toHaveBeenCalled();
     });
   });
 
