@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS refresh_sessions (
   UNIQUE KEY uq_refresh_sessions_jti (jti),
   KEY idx_refresh_sessions_user_id (user_id),
   KEY idx_refresh_sessions_expires_at (expires_at),
-  KEY idx_refresh_sessions_user_active (user_id, revoked_at, expires_at)
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
