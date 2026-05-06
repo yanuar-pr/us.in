@@ -14,7 +14,6 @@ CREATE TABLE refresh_sessions (
   UNIQUE KEY uq_refresh_sessions_jti (jti),
   KEY idx_refresh_sessions_user_id (user_id),
   KEY idx_refresh_sessions_expires_at (expires_at),
-  KEY idx_refresh_sessions_user_active (user_id, revoked_at, expires_at),
   CONSTRAINT fk_refresh_sessions_user
     FOREIGN KEY (user_id)
     REFERENCES users (id)
