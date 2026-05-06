@@ -14,7 +14,6 @@ import { UserEntity } from '../../users/entities/user.entity';
 @Index('uq_refresh_sessions_jti', ['jti'], { unique: true })
 @Index('idx_refresh_sessions_user_id', ['user_id'])
 @Index('idx_refresh_sessions_expires_at', ['expires_at'])
-@Index('idx_refresh_sessions_user_active', ['user_id', 'revoked_at', 'expires_at'])
 export class RefreshSessionEntity {
   @PrimaryGeneratedColumn('increment', { type: 'bigint' })
   id!: string;
