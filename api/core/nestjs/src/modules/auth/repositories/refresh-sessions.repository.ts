@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
 
-export interface CreateLoginRefreshSessionInput {
+export interface CreateRefreshSessionInput {
   userId: string;
   jti: string;
   refreshTokenHash: string;
@@ -17,7 +17,7 @@ export class RefreshSessionsRepository {
     private readonly repo: Repository<RefreshSessionEntity>,
   ) {}
 
-  async createLoginSession(input: CreateLoginRefreshSessionInput): Promise<void> {
+  async createLoginSession(input: CreateRefreshSessionInput): Promise<void> {
     await this.repo.insert({
       user_id: input.userId,
       jti: input.jti,
