@@ -17,6 +17,7 @@ export interface AuthConfig {
     refresh: {
       secret: string;
       expiresIn: StringValue;
+      rotateBeforeExpiresIn: StringValue;
       issuer: string;
       audience: string;
     };
@@ -46,6 +47,11 @@ export const authConfig = (): AuthConfig => {
   // refresh
   const refreshExpiresInRaw = getEnv('JWT_REFRESH_EXPIRES_IN');
   const refreshExpiresIn = parseDuration('JWT_REFRESH_EXPIRES_IN', refreshExpiresInRaw);
+  const refreshRotateBeforeExpiresInRaw = getEnv('JWT_REFRESH_ROTATE_BEFORE_EXPIRES_IN');
+  const refreshRotateBeforeExpiresIn = parseDuration(
+    'JWT_REFRESH_ROTATE_BEFORE_EXPIRES_IN',
+    refreshRotateBeforeExpiresInRaw,
+  );
 
   const refreshSecret = getEnv('JWT_REFRESH_SECRET');
   const refreshIssuer = getEnv('JWT_REFRESH_ISSUER');
@@ -65,6 +71,7 @@ export const authConfig = (): AuthConfig => {
       refresh: {
         secret: refreshSecret,
         expiresIn: refreshExpiresIn,
+        rotateBeforeExpiresIn: refreshRotateBeforeExpiresIn,
         issuer: refreshIssuer,
         audience: refreshAudience,
       },
