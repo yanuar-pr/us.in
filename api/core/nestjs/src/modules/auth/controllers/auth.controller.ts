@@ -12,11 +12,14 @@ import {
 import { AuthService } from '../services/auth.service';
 import { LoginRequestDto } from '../dtos/login.request.dto';
 import { LoginResponseDto } from '../dtos/login.response.dto';
+import { RefreshResponseDto } from '../dtos/refresh.response.dto';
 import { JwtAccessGuard } from '../guards/jwt-access.guard';
+import { JwtRefreshGuard } from '../guards/jwt-refresh.guard';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 import { MeResponseDto } from '../dtos/me.response.dto';
 import { CookieRuntimeService } from '../services/cookie.runtime.service';
 import type { Response } from 'express';
+import { RefreshRequestUser } from '../interfaces/refresh-request-user.interface';
 
 @Controller('auth')
 export class AuthController {
@@ -38,6 +41,24 @@ export class AuthController {
     return {
       accessToken: result.accessToken,
       user: result.user,
+    };
+  }
+
+  @Post('refresh')
+  @UseGuards(JwtRefreshGuard)
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() req: { user: RefreshRequestUser },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<RefreshResponseDto> {
+    const result = await this.authService.refresh(req.user.refreshToken, req.user);
+
+    if (result.refreshToken) {
+      this.cookieRuntime.setRefreshTokenCookie(res, result.refreshToken);
+    }
+
+    return {
+      accessToken: result.accessToken,
     };
   }
 
