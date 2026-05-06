@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, IsNull, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
 import { CreateRefreshSessionInput } from '../types/create-refresh-session-input.type';
 import { DB_LOCK_MODE } from '../../../common/infrastructure/database/database-lock-modes';
@@ -46,5 +46,26 @@ export class RefreshSessionsRepository {
     }
 
     return qb.getOne();
+  }
+
+  async revokeAndReplaceSession(
+    jti: string,
+    replacedByJti: string,
+    revokedAt: Date,
+    manager?: EntityManager,
+  ): Promise<boolean> {
+    const result = await this.getRepo(manager).update(
+      { jti, revoked_at: IsNull(), replaced_by_jti: IsNull() },
+      {
+        revoked_at: revokedAt,
+        replaced_by_jti: replacedByJti,
+      },
+    );
+
+    return (result.affected ?? 0) === 1;
+  }
+
+  private getRepo(manager?: EntityManager): Repository<RefreshSessionEntity> {
+    return manager ? manager.getRepository(RefreshSessionEntity) : this.repo;
   }
 }
