@@ -1,5 +1,5 @@
 export interface RequestWithCookies {
   cookies?: {
-    access_token?: string;
+    [name: string]: string | undefined;
   };
 }

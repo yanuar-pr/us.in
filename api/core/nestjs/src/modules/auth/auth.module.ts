@@ -12,6 +12,7 @@ import { UserEntity } from '../users/entities/user.entity';
 import { UserCredentialEntity } from '../users/entities/user-credential.entity';
 import { SecurityModule } from '../../common/security/security.module';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
+import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { RefreshSessionEntity } from './entities/refresh-session.entity';
 import { RefreshSessionsRepository } from './repositories/refresh-sessions.repository';
 
@@ -45,6 +46,7 @@ import { RefreshSessionsRepository } from './repositories/refresh-sessions.repos
     RefreshSessionsRepository,
     CookieRuntimeService,
     JwtAccessStrategy,
+    JwtRefreshStrategy,
   ],
 })
 export class AuthModule {}
