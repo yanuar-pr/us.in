@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
-import { CreateRefreshSessionInput } from '../types/create-refresh-session-input.type';
+import { CreateRefreshSessionParams } from '../types/create-refresh-session-params.type';
 import { DB_LOCK_MODE } from '../../../common/infrastructure/database/database-lock-modes';
 
 @Injectable()
@@ -13,14 +13,14 @@ export class RefreshSessionsRepository {
   ) {}
 
   async createRefreshSession(
-    input: CreateRefreshSessionInput,
+    params: CreateRefreshSessionParams,
     manager?: EntityManager,
   ): Promise<void> {
     await this.getRepo(manager).insert({
-      user_id: input.userId,
-      jti: input.jti,
-      refresh_token_hash: input.refreshTokenHash,
-      expires_at: input.expiresAt,
+      user_id: params.userId,
+      jti: params.jti,
+      refresh_token_hash: params.refreshTokenHash,
+      expires_at: params.expiresAt,
       revoked_at: null,
       replaced_by_jti: null,
     });
