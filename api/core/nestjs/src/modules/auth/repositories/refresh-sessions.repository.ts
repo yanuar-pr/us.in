@@ -12,8 +12,11 @@ export class RefreshSessionsRepository {
     private readonly repo: Repository<RefreshSessionEntity>,
   ) {}
 
-  async createRefreshSession(input: CreateRefreshSessionInput): Promise<void> {
-    await this.repo.insert({
+  async createRefreshSession(
+    input: CreateRefreshSessionInput,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await this.getRepo(manager).insert({
       user_id: input.userId,
       jti: input.jti,
       refresh_token_hash: input.refreshTokenHash,
