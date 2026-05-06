@@ -11,6 +11,7 @@ import { UserCredentialsRepository } from '../users/repositories/user-credential
 import { UserEntity } from '../users/entities/user.entity';
 import { UserCredentialEntity } from '../users/entities/user-credential.entity';
 import { SecurityModule } from '../../common/security/security.module';
+import { DatabaseModule } from '../../common/infrastructure/database/database.module';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { RefreshSessionEntity } from './entities/refresh-session.entity';
@@ -37,6 +38,7 @@ import { RefreshSessionsRepository } from './repositories/refresh-sessions.repos
       }),
     }),
     SecurityModule,
+    DatabaseModule,
   ],
   controllers: [AuthController],
   providers: [
