@@ -10,6 +10,7 @@ export class JwtRuntimeService {
   private readonly accessAudience: string;
 
   private readonly refreshExpiresIn: StringValue;
+  private readonly refreshRotateBeforeExpiresIn: StringValue;
   private readonly refreshSecret: string;
   private readonly refreshIssuer: string;
   private readonly refreshAudience: string;
@@ -23,6 +24,9 @@ export class JwtRuntimeService {
 
     // Refresh
     this.refreshExpiresIn = config.getOrThrow<StringValue>('jwt.refresh.expiresIn');
+    this.refreshRotateBeforeExpiresIn = config.getOrThrow<StringValue>(
+      'jwt.refresh.rotateBeforeExpiresIn',
+    );
     this.refreshSecret = config.getOrThrow<string>('jwt.refresh.secret');
     this.refreshIssuer = config.getOrThrow<string>('jwt.refresh.issuer');
     this.refreshAudience = config.getOrThrow<string>('jwt.refresh.audience');
@@ -50,6 +54,10 @@ export class JwtRuntimeService {
 
   getRefreshExpiresIn(): StringValue {
     return this.refreshExpiresIn;
+  }
+
+  getRefreshRotateBeforeExpiresIn(): StringValue {
+    return this.refreshRotateBeforeExpiresIn;
   }
 
   getRefreshSecret(): string {
