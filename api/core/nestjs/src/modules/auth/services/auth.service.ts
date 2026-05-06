@@ -42,7 +42,7 @@ export class AuthService {
     const refreshToken = await this.generateRefreshToken(refreshPayload);
     const refreshExpiresAt = this.getTokenExpiresAt(refreshToken);
 
-    await this.refreshSessionsRepository.createLoginSession({
+    await this.refreshSessionsRepository.createRefreshSession({
       userId: loginRec.id,
       jti: refreshPayload.jti,
       refreshTokenHash: this.hashRefreshToken(refreshToken),
