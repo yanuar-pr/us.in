@@ -1,4 +1,4 @@
-export interface CreateRefreshSessionInput {
+export interface CreateRefreshSessionParams {
   userId: string;
   jti: string;
   refreshTokenHash: string;
