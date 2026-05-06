@@ -2,13 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
-
-export interface CreateRefreshSessionInput {
-  userId: string;
-  jti: string;
-  refreshTokenHash: string;
-  expiresAt: Date;
-}
+import { CreateRefreshSessionInput } from '../types/create-refresh-session-input.type';
 
 @Injectable()
 export class RefreshSessionsRepository {
