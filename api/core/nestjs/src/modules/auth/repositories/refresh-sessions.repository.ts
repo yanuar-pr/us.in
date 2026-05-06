@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
 import { CreateRefreshSessionInput } from '../types/create-refresh-session-input.type';
+import { DB_LOCK_MODE } from '../../../common/infrastructure/database/database-lock-modes';
 
 @Injectable()
 export class RefreshSessionsRepository {
@@ -20,5 +21,30 @@ export class RefreshSessionsRepository {
       revoked_at: null,
       replaced_by_jti: null,
     });
+  }
+
+  async findActiveSession(
+    userId: string,
+    jti: string,
+    now: Date,
+    manager?: EntityManager,
+    options?: { forUpdate?: boolean },
+  ): Promise<RefreshSessionEntity | null> {
+    const repo = manager ? manager.getRepository(RefreshSessionEntity) : this.repo;
+
+    const qb = repo
+      .createQueryBuilder('session')
+      .innerJoinAndSelect('session.user', 'user')
+      .where('session.user_id = :userId', { userId })
+      .andWhere('session.jti = :jti', { jti })
+      .andWhere('session.revoked_at IS NULL')
+      .andWhere('session.replaced_by_jti IS NULL')
+      .andWhere('session.expires_at > :now', { now });
+
+    if (manager && options?.forUpdate) {
+      qb.setLock(DB_LOCK_MODE.PESSIMISTIC_WRITE, undefined, ['session']);
+    }
+
+    return qb.getOne();
   }
 }
