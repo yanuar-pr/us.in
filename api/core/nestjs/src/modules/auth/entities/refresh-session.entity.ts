@@ -3,9 +3,12 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Entity({ name: 'refresh_sessions' })
 @Index('uq_refresh_sessions_jti', ['jti'], { unique: true })
@@ -39,4 +42,8 @@ export class RefreshSessionEntity {
 
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at!: Date;
+
+  @ManyToOne(() => UserEntity, { eager: false })
+  @JoinColumn({ name: 'user_id' })
+  user?: UserEntity;
 }
