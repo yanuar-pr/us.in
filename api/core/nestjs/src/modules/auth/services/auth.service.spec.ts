@@ -84,7 +84,7 @@ describe('AuthService', () => {
         {
           provide: RefreshSessionsRepository,
           useValue: {
-            createLoginSession: jest.fn(),
+            createRefreshSession: jest.fn(),
           },
         },
       ],
@@ -157,7 +157,7 @@ describe('AuthService', () => {
       const refreshPayload = jwtService.signAsync.mock.calls[1]?.[0] as { jti: string };
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(refreshSessionsRepository.createLoginSession).toHaveBeenCalledWith({
+      expect(refreshSessionsRepository.createRefreshSession).toHaveBeenCalledWith({
         userId: USER_ID,
         jti: refreshPayload.jti,
         refreshTokenHash: createHash('sha256').update(MOCK_TOKENS.refresh).digest('hex'),
@@ -173,7 +173,7 @@ describe('AuthService', () => {
       );
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(refreshSessionsRepository.createLoginSession).not.toHaveBeenCalled();
+      expect(refreshSessionsRepository.createRefreshSession).not.toHaveBeenCalled();
     });
 
     it('should throw when password invalid', async () => {
@@ -190,7 +190,7 @@ describe('AuthService', () => {
       );
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(refreshSessionsRepository.createLoginSession).not.toHaveBeenCalled();
+      expect(refreshSessionsRepository.createRefreshSession).not.toHaveBeenCalled();
     });
   });
 
