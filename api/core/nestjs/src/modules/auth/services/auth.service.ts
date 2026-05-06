@@ -2,14 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { UsersRepository } from '../../users/repositories/users.repository';
 import { LoginResult } from '../types/login-result.type';
+import { RefreshResult } from '../types/refresh-result.type';
 import { PasswordHasherService } from '../../../common/security/password-hasher.service';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
 import { MeResponseDto } from '../dtos/me.response.dto';
-import { InvalidCredentialsException } from '../exceptions/auth.exceptions';
-import { createHash, randomUUID } from 'crypto';
+import { InvalidCredentialsException, UnauthorizedException } from '../exceptions/auth.exceptions';
+import { createHash, randomUUID, timingSafeEqual } from 'crypto';
 import { JwtRuntimeService } from './jwt-runtime.service';
 import { RefreshSessionsRepository } from '../repositories/refresh-sessions.repository';
 import { RefreshTokenPayload } from '../interfaces/refresh-token-payload.interface';
+import { TransactionManager } from '../../../common/infrastructure/database/transaction.manager';
+import ms from 'ms';
+import { RefreshSessionEntity } from '../entities/refresh-session.entity';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +24,7 @@ export class AuthService {
     private readonly passwordHasherService: PasswordHasherService,
     private readonly jwtRuntime: JwtRuntimeService,
     private readonly refreshSessionsRepository: RefreshSessionsRepository,
+    private readonly transactionManager: TransactionManager,
   ) {}
 
   async login(username: string, password: string): Promise<LoginResult> {
@@ -74,6 +80,57 @@ export class AuthService {
     return this.passwordHasherService.getDefault().hash(password);
   }
 
+  async refresh(refreshToken: string, refreshPayload: RefreshTokenPayload): Promise<RefreshResult> {
+    const now = new Date();
+
+    const refreshSession = await this.refreshSessionsRepository.findActiveSession(
+      refreshPayload.sub,
+      refreshPayload.jti,
+      now,
+    );
+
+    if (!refreshSession) {
+      throw new UnauthorizedException();
+    }
+
+    // subject validation
+    if (refreshSession.user_id !== refreshPayload.sub) {
+      throw new UnauthorizedException();
+    }
+
+    // user validation
+    const accessUser = refreshSession.user;
+
+    if (!accessUser) {
+      throw new UnauthorizedException();
+    }
+
+    // token hash validation
+    const incomingHash = this.hashRefreshToken(refreshToken);
+
+    const isMatch = timingSafeEqual(
+      Buffer.from(refreshSession.refresh_token_hash),
+      Buffer.from(incomingHash),
+    );
+
+    if (!isMatch) {
+      throw new UnauthorizedException();
+    }
+
+    const accessToken = await this.generateAccessToken(accessUser.id, accessUser.username);
+
+    let newRefreshToken: string | undefined;
+
+    if (this.shouldRotateRefreshToken(refreshSession.expires_at, now)) {
+      newRefreshToken = await this.rotateRefreshToken(refreshSession, accessUser, now);
+    }
+
+    return {
+      accessToken,
+      refreshToken: newRefreshToken,
+    };
+  }
+
   private async generateAccessToken(sub: string, username: string): Promise<string> {
     const payload = {
       sub,
@@ -101,6 +158,47 @@ export class AuthService {
 
   private async generateRefreshToken(payload: RefreshTokenPayload): Promise<string> {
     return this.jwtService.signAsync(payload, this.getRefreshTokenSignOptions());
+  }
+
+  private shouldRotateRefreshToken(expiresAt: Date, now: Date): boolean {
+    return (
+      expiresAt.getTime() - now.getTime() <= ms(this.jwtRuntime.getRefreshRotateBeforeExpiresIn())
+    );
+  }
+
+  private async rotateRefreshToken(
+    refreshSession: RefreshSessionEntity,
+    accessUser: UserEntity,
+    now: Date,
+  ): Promise<string> {
+    const payload = this.buildRefreshTokenPayload(accessUser.id);
+    const token = await this.generateRefreshToken(payload);
+    const expiresAt = this.getTokenExpiresAt(token);
+
+    await this.transactionManager.run(async (manager) => {
+      const success = await this.refreshSessionsRepository.revokeAndReplaceSession(
+        refreshSession.jti,
+        payload.jti,
+        now,
+        manager,
+      );
+
+      if (!success) {
+        throw new UnauthorizedException();
+      }
+
+      await this.refreshSessionsRepository.createRefreshSession(
+        {
+          userId: accessUser.id,
+          jti: payload.jti,
+          refreshTokenHash: this.hashRefreshToken(token),
+          expiresAt: expiresAt,
+        },
+        manager,
+      );
+    });
+
+    return token;
   }
 
   private getTokenExpiresAt(token: string): Date {
