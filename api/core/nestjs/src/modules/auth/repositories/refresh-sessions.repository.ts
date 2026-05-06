@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity';
-import { CreateRefreshSessionParams } from '../types/create-refresh-session-input.type';
+import { CreateRefreshSessionParams } from '../types/create-refresh-session-params.type';
 import { DB_LOCK_MODE } from '../../../common/infrastructure/database/database-lock-modes';
 
 @Injectable()
