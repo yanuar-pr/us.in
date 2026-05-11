@@ -32,3 +32,28 @@ export const MOCK_JWT_RUNTIME = {
   refreshIssuer: 'test-refresh-issuer',
   refreshAudience: 'test-refresh-audience',
 };
+
+export const NOW = new Date('2026-01-01T00:00:00Z');
+
+export const MOCK_USER = {
+  id: USER_ID,
+  username: tom.username,
+} as UserEntity;
+
+export const MOCK_REFRESH_SESSION: RefreshSessionEntity = {
+  id: '1',
+  user_id: USER_ID,
+  jti: 'valid-jti',
+  refresh_token_hash: createHash('sha256').update('valid-refresh-token').digest('hex'),
+  expires_at: new Date(NOW.getTime() + 1000 * 60 * 60), // +1h
+  revoked_at: null,
+  replaced_by_jti: null,
+  created_at: NOW,
+  updated_at: NOW,
+  user: MOCK_USER,
+};
+
+export const MOCK_REFRESH_PAYLOAD: RefreshTokenPayload = {
+  sub: USER_ID,
+  jti: 'valid-jti',
+};
