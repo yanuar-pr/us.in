@@ -9,6 +9,7 @@ import { JwtRuntimeService } from '../jwt-runtime.service';
 import { InvalidCredentialsException } from '../../exceptions/auth.exceptions';
 import { UserLoginRecord } from '../../../users/types/user-login.record';
 import { RefreshSessionsRepository } from '../../repositories/refresh-sessions.repository';
+import { TransactionManager } from '../../../../common/infrastructure/database/transaction.manager';
 import { USER_ID, tom } from './helpers/auth-service-test.fixtures';
 
 describe('AuthService.login', () => {
@@ -80,6 +81,12 @@ describe('AuthService.login', () => {
           provide: RefreshSessionsRepository,
           useValue: {
             createRefreshSession: jest.fn(),
+          },
+        },
+        {
+          provide: TransactionManager,
+          useValue: {
+            run: jest.fn(),
           },
         },
       ],
