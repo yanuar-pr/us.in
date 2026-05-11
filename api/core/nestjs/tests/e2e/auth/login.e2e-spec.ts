@@ -13,40 +13,9 @@ import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
-import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
-import type { Response } from 'superagent';
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
-
-function extractRefreshTokenCookie(res: Response): string {
-  expect(res.headers).toHaveProperty('set-cookie');
-  const setCookieHeader = res.headers['set-cookie'] as unknown;
-
-  expect(Array.isArray(setCookieHeader)).toBe(true);
-
-  const setCookie = Array.isArray(setCookieHeader)
-    ? setCookieHeader.filter((cookie): cookie is string => typeof cookie === 'string')
-    : [];
-  expect(setCookie).not.toHaveLength(0);
-
-  const cookiePrefix = `${AUTH_CONFIG.COOKIE_NAME}=`;
-  const refreshTokenCookie = setCookie.find((cookie) => cookie.startsWith(cookiePrefix)) ?? '';
-
-  expect(refreshTokenCookie).toBeTruthy();
-  expect(refreshTokenCookie).toContain('HttpOnly');
-  expect(refreshTokenCookie).toContain('Path=/');
-
-  const sameSiteCookieAttribute = `SameSite=${AUTH_CONFIG.COOKIE_SAME_SITE}`;
-  expect(refreshTokenCookie.toLowerCase()).toContain(sameSiteCookieAttribute.toLowerCase());
-
-  const [nameValue = ''] = refreshTokenCookie.split(';');
-  const refreshToken = nameValue.slice(cookiePrefix.length);
-
-  expect(typeof refreshToken).toBe('string');
-  expect(refreshToken).toBeTruthy();
-
-  return refreshToken;
-}
+import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -69,13 +38,15 @@ describe('Auth Login', () => {
   });
 
   afterEach(async () => {
-    const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
+    if (createdRefreshSessionJtis.length > 0) {
+      const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
 
-    for (const jti of createdRefreshSessionJtis) {
-      await refreshSessionRepository.delete({ jti });
+      for (const jti of createdRefreshSessionJtis) {
+        await refreshSessionRepository.delete({ jti });
+      }
+
+      createdRefreshSessionJtis = [];
     }
-
-    createdRefreshSessionJtis = [];
   });
 
   afterAll(async () => {
@@ -142,7 +113,7 @@ describe('Auth Login', () => {
     expect(accessTtl).toBe(expectedAccessTtl);
 
     // ---- Decode refresh token ----
-    const refreshToken = extractRefreshTokenCookie(res);
+    const refreshToken = extractRefreshToken(res);
     const decodedRefresh = jwtService.decode<unknown>(refreshToken);
 
     expect(decodedRefresh).not.toBeNull();
