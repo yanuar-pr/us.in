@@ -5,7 +5,6 @@ import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
 import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
-import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 import { getData, getError } from '../../helpers/http/assert-response';
@@ -16,6 +15,7 @@ import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
+import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -82,6 +82,8 @@ describe('Auth Login', () => {
     expect(typeof user['displayName']).toBe('string');
     expect(user['displayName']).toBe(tom.displayName);
 
+    const userId = user['id'] as string;
+
     // ---- Decode access token ----
     const decodedAccess = jwtService.decode<unknown>(accessToken);
 
@@ -114,24 +116,14 @@ describe('Auth Login', () => {
 
     // ---- Decode refresh token ----
     const refreshToken = extractRefreshToken(res);
-    const decodedRefresh = jwtService.decode<unknown>(refreshToken);
 
-    expect(decodedRefresh).not.toBeNull();
-    expect(typeof decodedRefresh).toBe('object');
-    expect(decodedRefresh).toHaveProperty('sub');
-    expect(decodedRefresh).toHaveProperty('jti');
-    expect(decodedRefresh).toHaveProperty('iat');
-    expect(decodedRefresh).toHaveProperty('exp');
-    expect(decodedRefresh).toHaveProperty('iss');
-    expect(decodedRefresh).toHaveProperty('aud');
+    const refreshPayload = extractRefreshPayload(
+      refreshToken,
+      userId,
+      jwtService,
+      jwtRuntimeService,
+    );
 
-    const refreshPayload = decodedRefresh as RefreshTokenPayload;
-    expect(refreshPayload.sub).toBe(user['id']);
-    expect(typeof refreshPayload.jti).toBe('string');
-    expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-    expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
-    expect(refreshPayload.iat).toBeDefined();
-    expect(refreshPayload.exp).toBeDefined();
     createdRefreshSessionJtis.push(refreshPayload.jti);
 
     // TTL validation (config correctness)
