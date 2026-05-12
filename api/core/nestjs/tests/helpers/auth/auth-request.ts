@@ -9,7 +9,7 @@ export async function authRequest(
   username: string,
   password: string,
 ): Promise<AuthClient> {
-  const { accessToken, refreshToken } = await login(httpServer, username, password);
+  const { accessToken, refreshToken, userId } = await login(httpServer, username, password);
 
   const withAuth = (req: request.Test) =>
     req.set(AUTH.HEADER.AUTHORIZATION, `${AUTH.HEADER.SCHEME.BEARER} ${accessToken}`);
@@ -20,5 +20,6 @@ export async function authRequest(
     patch: (url: string) => withAuth(request(httpServer).patch(url)),
     delete: (url: string) => withAuth(request(httpServer).delete(url)),
     refreshToken,
+    userId,
   };
 }

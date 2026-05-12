@@ -4,10 +4,12 @@ import request from 'supertest';
 import { extractAccessToken } from './extract-access-token';
 import { extractRefreshToken } from './extract-refresh-token';
 import { ENDPOINTS } from '../../constants/endpoints';
+import { getUserIdFromLogin } from '../http/assert-response';
 
 export interface LoginResult {
   accessToken: string;
   refreshToken: string;
+  userId: string;
 }
 
 export async function login(
@@ -22,9 +24,11 @@ export async function login(
 
   const accessToken = extractAccessToken(res);
   const refreshToken = extractRefreshToken(res);
+  const userId = getUserIdFromLogin(res);
 
   return {
     accessToken,
     refreshToken,
+    userId,
   };
 }
