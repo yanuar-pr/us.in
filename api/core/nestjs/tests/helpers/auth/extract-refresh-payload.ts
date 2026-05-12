@@ -1,12 +1,9 @@
 import { JwtService } from '@nestjs/jwt';
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
-import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 
 export function extractRefreshPayload(
   refreshToken: string,
-  userId: string,
   jwtService: JwtService,
-  jwtRuntimeService: JwtRuntimeService,
 ): RefreshTokenPayload {
   const decodedRefresh = jwtService.decode<unknown>(refreshToken);
 
@@ -19,13 +16,15 @@ export function extractRefreshPayload(
   expect(decodedRefresh).toHaveProperty('iss');
   expect(decodedRefresh).toHaveProperty('aud');
 
+  const refreshClaims = decodedRefresh as Record<string, unknown>;
+  expect(typeof refreshClaims['sub']).toBe('string');
+  expect(typeof refreshClaims['jti']).toBe('string');
+  expect(typeof refreshClaims['iss']).toBe('string');
+  expect(typeof refreshClaims['aud']).toBe('string');
+  expect(refreshClaims['iat']).toBeDefined();
+  expect(refreshClaims['exp']).toBeDefined();
+
   const refreshPayload = decodedRefresh as RefreshTokenPayload;
-  expect(refreshPayload.sub).toBe(userId);
-  expect(typeof refreshPayload.jti).toBe('string');
-  expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-  expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
-  expect(refreshPayload.iat).toBeDefined();
-  expect(refreshPayload.exp).toBeDefined();
 
   return refreshPayload;
 }

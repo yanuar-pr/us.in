@@ -115,12 +115,10 @@ describe('Auth Login', () => {
     // ---- Decode refresh token ----
     const refreshToken = extractRefreshToken(res);
 
-    const refreshPayload = extractRefreshPayload(
-      refreshToken,
-      userId,
-      jwtService,
-      jwtRuntimeService,
-    );
+    const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
+    expect(refreshPayload.sub).toBe(userId);
+    expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+    expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
     createdRefreshSessionJtis.push(refreshPayload.jti);
 
