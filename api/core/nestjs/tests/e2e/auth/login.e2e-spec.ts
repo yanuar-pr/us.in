@@ -16,6 +16,7 @@ import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
+import { deleteTestRecords } from '../../helpers/database/delete-test-records';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -23,7 +24,7 @@ describe('Auth Login', () => {
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
-  let createdRefreshSessionJtis: string[] = [];
+  const createdRefreshSessionJtis: string[] = [];
 
   const tom = USERS.TOM;
 
@@ -38,15 +39,12 @@ describe('Auth Login', () => {
   });
 
   afterEach(async () => {
-    if (createdRefreshSessionJtis.length > 0) {
-      const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
-
-      for (const jti of createdRefreshSessionJtis) {
-        await refreshSessionRepository.delete({ jti });
-      }
-
-      createdRefreshSessionJtis = [];
-    }
+    await deleteTestRecords({
+      dataSource,
+      entity: RefreshSessionEntity,
+      field: 'jti',
+      values: createdRefreshSessionJtis,
+    });
   });
 
   afterAll(async () => {
