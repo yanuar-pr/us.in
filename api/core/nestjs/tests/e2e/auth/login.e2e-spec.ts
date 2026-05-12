@@ -4,7 +4,6 @@ import request from 'supertest';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
 import { createTestModule } from '../../helpers/test-module';
-import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
 import { getData, getError } from '../../helpers/http/assert-response';
@@ -17,6 +16,7 @@ import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 import { deleteTestRecords } from '../../helpers/database/delete-test-records';
+import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -83,26 +83,11 @@ describe('Auth Login', () => {
     const userId = user['id'] as string;
 
     // ---- Decode access token ----
-    const decodedAccess = jwtService.decode<unknown>(accessToken);
-
-    expect(decodedAccess).not.toBeNull();
-    expect(typeof decodedAccess).toBe('object');
-    expect(decodedAccess).toHaveProperty('sub');
-    expect(decodedAccess).toHaveProperty('username');
-    expect(decodedAccess).toHaveProperty('iat');
-    expect(decodedAccess).toHaveProperty('exp');
-    expect(decodedAccess).toHaveProperty('iss');
-    expect(decodedAccess).toHaveProperty('aud');
-
-    const accessClaims = decodedAccess as Record<string, unknown>;
-    expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
-    expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
-
-    const accessPayload = decodedAccess as AccessTokenPayload;
-    expect(accessClaims.sub).toBe(user['id']);
-    expect(accessClaims.username).toBe(tom.username);
-    expect(accessPayload.iat).toBeDefined();
-    expect(accessPayload.exp).toBeDefined();
+    const accessPayload = extractAccessPayload(accessToken, jwtService);
+    expect(accessPayload.sub).toBe(userId);
+    expect(accessPayload.username).toBe(tom.username);
+    expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
+    expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
 
     // TTL validation (config correctness)
     const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
