@@ -32,19 +32,22 @@ describe('Auth GetMe', () => {
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return user info when token is valid`, async () => {
     const tom = await createUserContext(httpServer, 'TOM');
-    const res = await tom.auth.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
 
-    // user
-    const user = getData(res);
+    try {
+      const res = await tom.auth.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
 
-    expect(user).toHaveProperty('id');
-    expect(user).toHaveProperty('username');
-    expect(user).toHaveProperty('issuedAt');
-    expect(user).toHaveProperty('expiresAt');
+      // user
+      const user = getData(res);
 
-    expect(user['username']).toBe(tom.user.username);
+      expect(user).toHaveProperty('id');
+      expect(user).toHaveProperty('username');
+      expect(user).toHaveProperty('issuedAt');
+      expect(user).toHaveProperty('expiresAt');
 
-    await deleteUserContext(tom, dataSource, jwtService);
+      expect(user['username']).toBe(tom.user.username);
+    } finally {
+      await deleteUserContext(tom, dataSource, jwtService);
+    }
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return unauthorized when token is missing`, async () => {
