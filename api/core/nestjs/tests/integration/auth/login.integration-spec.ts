@@ -10,6 +10,10 @@ import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
+import {
+  deleteRefreshSessions,
+  registerRefreshSession,
+} from '../../helpers/auth/refresh-session-registry';
 
 describe('AuthService Integration (MVP - Seed Based)', () => {
   let service: AuthService;
@@ -17,7 +21,6 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
-  let createdRefreshSessionJtis: string[] = [];
 
   const tom = USERS.TOM;
   const INVALID_PASSWORD = 'wrong-password';
@@ -31,13 +34,7 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
   });
 
   afterEach(async () => {
-    const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
-
-    for (const jti of createdRefreshSessionJtis) {
-      await refreshSessionRepository.delete({ jti });
-    }
-
-    createdRefreshSessionJtis = [];
+    await deleteRefreshSessions(dataSource);
   });
 
   afterAll(async () => {
@@ -100,7 +97,8 @@ describe('AuthService Integration (MVP - Seed Based)', () => {
     expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
     expect(refreshPayload.iat).toBeDefined();
     expect(refreshPayload.exp).toBeDefined();
-    createdRefreshSessionJtis.push(refreshPayload.jti);
+
+    registerRefreshSession(refreshPayload.jti);
 
     // TTL validation (config correctness)
     const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);

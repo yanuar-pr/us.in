@@ -12,11 +12,13 @@ import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { DataSource } from 'typeorm';
-import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
-import { deleteTestRecords } from '../../helpers/database/delete-test-records';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
+import {
+  deleteRefreshSessions,
+  registerRefreshSession,
+} from '../../helpers/auth/refresh-session-registry';
 
 describe('Auth Login', () => {
   let app: INestApplication;
@@ -24,7 +26,6 @@ describe('Auth Login', () => {
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
-  const createdRefreshSessionJtis: string[] = [];
 
   const tom = USERS.TOM;
 
@@ -39,12 +40,7 @@ describe('Auth Login', () => {
   });
 
   afterEach(async () => {
-    await deleteTestRecords({
-      dataSource,
-      entity: RefreshSessionEntity,
-      field: 'jti',
-      values: createdRefreshSessionJtis,
-    });
+    await deleteRefreshSessions(dataSource);
   });
 
   afterAll(async () => {
@@ -105,7 +101,7 @@ describe('Auth Login', () => {
     expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
     expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
-    createdRefreshSessionJtis.push(refreshPayload.jti);
+    registerRefreshSession(refreshPayload.jti);
 
     // TTL validation (config correctness)
     const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
