@@ -167,5 +167,14 @@ describe('Auth Refresh', () => {
       const err = getError(res);
       expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
     });
+
+    it('should reject missing refresh token', async () => {
+      const res = await request(httpServer)
+        .post(ENDPOINTS.AUTH.REFRESH)
+        .expect(HttpStatus.UNAUTHORIZED);
+
+      const err = getError(res);
+      expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
+    });
   });
 });
