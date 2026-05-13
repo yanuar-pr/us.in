@@ -12,6 +12,13 @@ import { AUTH } from '../../constants/auth.constants';
 import { getData } from '../../helpers/http/assert-response';
 import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
+import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
+import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
+import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
+import {
+  deleteRefreshSessions,
+  registerRefreshSession,
+} from '../../helpers/auth/refresh-session-registry';
 
 describe('Auth Refresh', () => {
   let app: INestApplication;
@@ -28,6 +35,10 @@ describe('Auth Refresh', () => {
     jwtService = moduleRef.get(JwtService);
     jwtRuntimeService = moduleRef.get(JwtRuntimeService);
     dataSource = moduleRef.get(DataSource);
+  });
+
+  afterEach(async () => {
+    await deleteRefreshSessions(dataSource);
   });
 
   afterAll(async () => {
@@ -70,6 +81,74 @@ describe('Auth Refresh', () => {
         // refresh token
         expect(data).not.toHaveProperty(`${AUTH_CONFIG.COOKIE_NAME}`);
         expect(res.headers['set-cookie']).toBeUndefined();
+      } finally {
+        await deleteUserContext(tom, dataSource, jwtService);
+      }
+    });
+
+    it('should rotate refresh token', async () => {
+      const tom = await createUserContext(httpServer, 'TOM');
+
+      try {
+        const loginRefreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
+
+        const repository = dataSource.getRepository(RefreshSessionEntity);
+        const refreshSession = await repository.findOneByOrFail({
+          jti: loginRefreshPayload.jti,
+        });
+
+        // force token near expiry
+        const rotateBeforeMs = ms(jwtRuntimeService.getRefreshRotateBeforeExpiresIn());
+        const expiresAt = new Date(Date.now() + rotateBeforeMs - ms('1m'));
+
+        refreshSession.expires_at = expiresAt;
+        await repository.save(refreshSession);
+
+        const res = await tom.auth
+          .post(ENDPOINTS.AUTH.REFRESH)
+          .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
+          .expect(HttpStatus.OK);
+
+        // ---- Body contract ----
+        const data = getData(res);
+
+        // access token
+        expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
+        expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
+        const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
+
+        // ---- Decode access token ----
+        const accessPayload = extractAccessPayload(accessToken, jwtService);
+        expect(accessPayload.sub).toBe(tom.user.id);
+        expect(accessPayload.username).toBe(tom.user.username);
+        expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
+        expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
+
+        // TTL validation (config correctness)
+        const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
+
+        const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
+        const expectedAccessTtl = ms(accessExpiresIn) / 1000;
+
+        expect(accessTtl).toBe(expectedAccessTtl);
+
+        // ---- Decode refresh token ----
+        const refreshToken = extractRefreshToken(res);
+
+        const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
+        expect(refreshPayload.sub).toBe(tom.user.id);
+        expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+        expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
+
+        registerRefreshSession(refreshPayload.jti);
+
+        // TTL validation (config correctness)
+        const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
+
+        const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
+        const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
+
+        expect(refreshTtl).toBe(expectedRefreshTtl);
       } finally {
         await deleteUserContext(tom, dataSource, jwtService);
       }
