@@ -210,5 +210,33 @@ describe('Auth Refresh', () => {
         await deleteUserContext(tom, dataSource, jwtService);
       }
     });
+
+    it('should reject expired refresh session', async () => {
+      const tom = await createUserContext(httpServer, 'TOM');
+
+      try {
+        const refreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
+
+        const repository = dataSource.getRepository(RefreshSessionEntity);
+        const refreshSession = await repository.findOneByOrFail({
+          jti: refreshPayload.jti,
+        });
+
+        // force expired
+        refreshSession.expires_at = new Date(Date.now() - ms('1m'));
+        await repository.save(refreshSession);
+
+        const res = await tom.auth
+          .post(ENDPOINTS.AUTH.REFRESH)
+          .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
+          .expect(HttpStatus.UNAUTHORIZED);
+
+        const err = getError(res);
+
+        expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
+      } finally {
+        await deleteUserContext(tom, dataSource, jwtService);
+      }
+    });
   });
 });
