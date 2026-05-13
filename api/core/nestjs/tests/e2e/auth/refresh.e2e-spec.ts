@@ -176,5 +176,23 @@ describe('Auth Refresh', () => {
       const err = getError(res);
       expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
     });
+
+    it('should reject tampered refresh token', async () => {
+      const tom = await createUserContext(httpServer, 'TOM');
+
+      try {
+        const tamperedToken = `${tom.auth.refreshToken}tampered`;
+
+        const res = await tom.auth
+          .post(ENDPOINTS.AUTH.REFRESH)
+          .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tamperedToken}`])
+          .expect(HttpStatus.UNAUTHORIZED);
+
+        const err = getError(res);
+        expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
+      } finally {
+        await deleteUserContext(tom, dataSource, jwtService);
+      }
+    });
   });
 });
