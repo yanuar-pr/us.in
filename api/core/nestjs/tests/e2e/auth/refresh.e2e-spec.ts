@@ -1,5 +1,6 @@
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Server } from 'http';
+import request from 'supertest';
 import ms from 'ms';
 import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
 import { JwtService } from '@nestjs/jwt';
@@ -9,7 +10,7 @@ import { DataSource } from 'typeorm';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
 import { AUTH } from '../../constants/auth.constants';
-import { getData } from '../../helpers/http/assert-response';
+import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
@@ -19,6 +20,7 @@ import {
   deleteRefreshSessions,
   registerRefreshSession,
 } from '../../helpers/auth/refresh-session-registry';
+import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 
 describe('Auth Refresh', () => {
   let app: INestApplication;
@@ -152,6 +154,18 @@ describe('Auth Refresh', () => {
       } finally {
         await deleteUserContext(tom, dataSource, jwtService);
       }
+    });
+  });
+
+  describe('authorization failures', () => {
+    it('should reject invalid refresh token', async () => {
+      const res = await request(httpServer)
+        .post(ENDPOINTS.AUTH.REFRESH)
+        .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=invalid.refresh.token`])
+        .expect(HttpStatus.UNAUTHORIZED);
+
+      const err = getError(res);
+      expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
     });
   });
 });
