@@ -238,5 +238,48 @@ describe('Auth Refresh', () => {
         await deleteUserContext(tom, dataSource, jwtService);
       }
     });
+
+    it('should reject reused rotated refresh token', async () => {
+      const tom = await createUserContext(httpServer, 'TOM');
+
+      try {
+        const loginRefreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
+
+        const repository = dataSource.getRepository(RefreshSessionEntity);
+        const refreshSession = await repository.findOneByOrFail({
+          jti: loginRefreshPayload.jti,
+        });
+
+        // force token near expiry
+        const rotateBeforeMs = ms(jwtRuntimeService.getRefreshRotateBeforeExpiresIn());
+        const expiresAt = new Date(Date.now() + rotateBeforeMs - ms('1m'));
+
+        refreshSession.expires_at = expiresAt;
+        await repository.save(refreshSession);
+
+        // first refresh -> rotates token
+        const refreshRes = await tom.auth
+          .post(ENDPOINTS.AUTH.REFRESH)
+          .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
+          .expect(HttpStatus.OK);
+
+        const rotatedRefreshToken = extractRefreshToken(refreshRes);
+        const rotatedPayload = extractRefreshPayload(rotatedRefreshToken, jwtService);
+
+        registerRefreshSession(rotatedPayload.jti);
+
+        // reuse old refresh token
+        const reusedRes = await tom.auth
+          .post(ENDPOINTS.AUTH.REFRESH)
+          .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
+          .expect(HttpStatus.UNAUTHORIZED);
+
+        const err = getError(reusedRes);
+
+        expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
+      } finally {
+        await deleteUserContext(tom, dataSource, jwtService);
+      }
+    });
   });
 });
