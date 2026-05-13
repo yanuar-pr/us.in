@@ -9,7 +9,6 @@ import { createTestModule } from '../../helpers/test-module';
 import { DataSource } from 'typeorm';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
-import { AUTH } from '../../constants/auth.constants';
 import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
@@ -21,6 +20,7 @@ import {
   registerRefreshSession,
 } from '../../helpers/auth/refresh-session-registry';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
+import { extractAccessToken } from '../../helpers/auth/extract-access-token';
 
 describe('Auth Refresh', () => {
   let app: INestApplication;
@@ -57,13 +57,8 @@ describe('Auth Refresh', () => {
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.OK);
 
-        // ---- Body contract ----
-        const data = getData(res);
-
         // access token
-        expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
-        expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
-        const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
+        const accessToken = extractAccessToken(res);
 
         // ---- Decode access token ----
         const accessPayload = extractAccessPayload(accessToken, jwtService);
@@ -81,6 +76,7 @@ describe('Auth Refresh', () => {
         expect(accessTtl).toBe(expectedAccessTtl);
 
         // refresh token
+        const data = getData(res);
         expect(data).not.toHaveProperty(`${AUTH_CONFIG.COOKIE_NAME}`);
         expect(res.headers['set-cookie']).toBeUndefined();
       } finally {
@@ -111,13 +107,8 @@ describe('Auth Refresh', () => {
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.OK);
 
-        // ---- Body contract ----
-        const data = getData(res);
-
         // access token
-        expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
-        expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
-        const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
+        const accessToken = extractAccessToken(res);
 
         // ---- Decode access token ----
         const accessPayload = extractAccessPayload(accessToken, jwtService);
