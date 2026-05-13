@@ -136,6 +136,7 @@ describe('Auth Refresh', () => {
 
         // ---- Decode refresh token ----
         const refreshToken = extractRefreshToken(res);
+        expect(refreshToken).not.toBe(tom.auth.refreshToken);
 
         const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
         expect(refreshPayload.sub).toBe(tom.user.id);
@@ -151,6 +152,21 @@ describe('Auth Refresh', () => {
         const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
 
         expect(refreshTtl).toBe(expectedRefreshTtl);
+
+        // validate refresh sessions after refresh rotation
+        const oldSession = await repository.findOneByOrFail({
+          jti: loginRefreshPayload.jti,
+        });
+
+        expect(oldSession.revoked_at).not.toBeNull();
+        expect(oldSession.replaced_by_jti).toBe(refreshPayload.jti);
+
+        const newSession = await repository.findOneByOrFail({
+          jti: refreshPayload.jti,
+        });
+
+        expect(newSession.revoked_at).toBeNull();
+        expect(newSession.user_id).toBe(tom.user.id);
       } finally {
         await deleteUserContext(tom, dataSource, jwtService);
       }
