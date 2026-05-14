@@ -7,6 +7,7 @@ export function extractAccessToken(res: Response): string {
 
   expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
   expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
+  expect(data[AUTH.RESPONSE.ACCESS_TOKEN]).not.toBe('');
 
   return data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
 }

@@ -33,6 +33,20 @@ export function getData(res: Response): Record<string, unknown> {
   return body['data'] as Record<string, unknown>;
 }
 
+export function getUserIdFromLogin(res: Response): string {
+  const data = getData(res);
+  expect(data).toHaveProperty('user');
+  expect(typeof data['user']).toBe('object');
+
+  const user = data['user'] as Record<string, unknown>;
+  expect(user).toHaveProperty('id');
+  expect(typeof user['id']).toBe('string');
+
+  const userId = user['id'] as string;
+
+  return userId;
+}
+
 // Error Helpers
 
 const APP_ERROR_CODE_VALUES = Object.values(APP_ERROR_CODES) as readonly AppErrorCode[];

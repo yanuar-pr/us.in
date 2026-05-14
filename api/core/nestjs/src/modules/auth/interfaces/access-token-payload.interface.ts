@@ -3,4 +3,6 @@ export interface AccessTokenPayload {
   username: string;
   iat?: number;
   exp?: number;
+  iss?: string;
+  aud?: string;
 }

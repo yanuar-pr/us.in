@@ -5,9 +5,12 @@ export interface AuthClient {
   post: (url: string) => Test;
   patch: (url: string) => Test;
   delete: (url: string) => Test;
+  refreshToken: string;
+  userId: string;
 }
 
 export interface TestUser {
+  id: string;
   username: string;
   password: string;
   displayName: string;
