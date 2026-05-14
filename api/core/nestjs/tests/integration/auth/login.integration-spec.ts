@@ -15,7 +15,7 @@ import {
   registerRefreshSession,
 } from '../../helpers/auth/refresh-session-registry';
 
-describe('AuthService Integration (MVP - Seed Based)', () => {
+describe('AuthService.login', () => {
   let service: AuthService;
   let moduleRef: TestingModule;
   let jwtService: JwtService;
