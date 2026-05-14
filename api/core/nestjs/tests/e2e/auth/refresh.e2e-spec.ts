@@ -21,6 +21,7 @@ import {
 } from '../../helpers/auth/refresh-session-registry';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { extractAccessToken } from '../../helpers/auth/extract-access-token';
+import { createHash } from 'crypto';
 
 describe('Auth Refresh', () => {
   let app: INestApplication;
@@ -79,6 +80,16 @@ describe('Auth Refresh', () => {
         const data = getData(res);
         expect(data).not.toHaveProperty(`${AUTH_CONFIG.COOKIE_NAME}`);
         expect(res.headers['set-cookie']).toBeUndefined();
+
+        // ---- Unchanged refresh session ----
+        const loginRefreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
+        const repository = dataSource.getRepository(RefreshSessionEntity);
+        const refreshSession = await repository.findOneByOrFail({
+          jti: loginRefreshPayload.jti,
+        });
+
+        expect(refreshSession.revoked_at).toBeNull();
+        expect(refreshSession.replaced_by_jti).toBeNull();
       } finally {
         await deleteUserContext(tom, dataSource, jwtService);
       }
@@ -156,8 +167,13 @@ describe('Auth Refresh', () => {
           jti: refreshPayload.jti,
         });
 
-        expect(newSession.revoked_at).toBeNull();
         expect(newSession.user_id).toBe(tom.user.id);
+        expect(newSession.refresh_token_hash).toBe(
+          createHash('sha256').update(refreshToken).digest('hex'),
+        );
+        expect(newSession.expires_at).toEqual(new Date((refreshPayload.exp as number) * 1000));
+        expect(newSession.revoked_at).toBeNull();
+        expect(newSession.replaced_by_jti).toBeNull();
       } finally {
         await deleteUserContext(tom, dataSource, jwtService);
       }
