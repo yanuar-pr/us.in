@@ -1,11 +1,10 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
 import ms from 'ms';
-import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { JwtService } from '@nestjs/jwt';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
-import { createTestModule } from '../../helpers/test-module';
 import { DataSource } from 'typeorm';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
@@ -24,20 +23,18 @@ import { extractAccessToken } from '../../helpers/auth/extract-access-token';
 import { createHash } from 'crypto';
 
 describe('Auth Refresh', () => {
-  let app: INestApplication;
   let httpServer: Server;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
 
   beforeAll(async () => {
-    const moduleRef = await createTestModule();
-    app = await createTestApp(moduleRef);
-    httpServer = app.getHttpServer() as Server;
+    const e2eApp = await createE2eApp();
+    httpServer = e2eApp.httpServer;
 
-    jwtService = moduleRef.get(JwtService);
-    jwtRuntimeService = moduleRef.get(JwtRuntimeService);
-    dataSource = moduleRef.get(DataSource);
+    jwtService = e2eApp.moduleRef.get(JwtService);
+    jwtRuntimeService = e2eApp.moduleRef.get(JwtRuntimeService);
+    dataSource = e2eApp.moduleRef.get(DataSource);
   });
 
   afterEach(async () => {
@@ -45,7 +42,7 @@ describe('Auth Refresh', () => {
   });
 
   afterAll(async () => {
-    await shutdownTestApp(app);
+    await shutdownE2eApp();
   });
 
   describe('successful refresh', () => {

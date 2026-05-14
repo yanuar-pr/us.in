@@ -1,8 +1,7 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
-import { createTestModule } from '../../helpers/test-module';
+import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
@@ -12,22 +11,20 @@ import { DataSource } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 
 describe('Auth GetMe', () => {
-  let app: INestApplication;
   let httpServer: Server;
   let jwtService: JwtService;
   let dataSource: DataSource;
 
   beforeAll(async () => {
-    const moduleRef = await createTestModule();
-    app = await createTestApp(moduleRef);
-    httpServer = app.getHttpServer() as Server;
+    const e2eApp = await createE2eApp();
+    httpServer = e2eApp.httpServer;
 
-    jwtService = moduleRef.get(JwtService);
-    dataSource = moduleRef.get(DataSource);
+    jwtService = e2eApp.moduleRef.get(JwtService);
+    dataSource = e2eApp.moduleRef.get(DataSource);
   });
 
   afterAll(async () => {
-    await shutdownTestApp(app);
+    await shutdownE2eApp();
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return user info when token is valid`, async () => {
