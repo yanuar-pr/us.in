@@ -1,7 +1,9 @@
-import { TestingModule } from '@nestjs/testing';
 import { createHash } from 'crypto';
 import { AuthService } from '../../../src/modules/auth/services/auth.service';
-import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
+import {
+  createIntegrationModule,
+  shutdownIntegrationModule,
+} from '../../helpers/integration/integration-module';
 import { JwtService } from '@nestjs/jwt';
 import { USERS } from '../../fixtures/users';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
@@ -17,7 +19,6 @@ import {
 
 describe('AuthService.login', () => {
   let service: AuthService;
-  let moduleRef: TestingModule;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
@@ -26,7 +27,8 @@ describe('AuthService.login', () => {
   const INVALID_PASSWORD = 'wrong-password';
 
   beforeAll(async () => {
-    moduleRef = await createTestModule();
+    const { moduleRef } = await createIntegrationModule();
+
     jwtService = moduleRef.get(JwtService);
     jwtRuntimeService = moduleRef.get(JwtRuntimeService);
     dataSource = moduleRef.get(DataSource);
@@ -38,7 +40,7 @@ describe('AuthService.login', () => {
   });
 
   afterAll(async () => {
-    await shutdownTestModule(moduleRef);
+    await shutdownIntegrationModule();
   });
 
   it('should login successfully with valid seed credentials', async () => {

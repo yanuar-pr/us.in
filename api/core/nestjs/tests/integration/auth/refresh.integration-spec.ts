@@ -1,4 +1,3 @@
-import { TestingModule } from '@nestjs/testing';
 import { createHash } from 'crypto';
 import ms from 'ms';
 import { JwtService } from '@nestjs/jwt';
@@ -7,7 +6,10 @@ import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { USERS } from '../../fixtures/users';
-import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
+import {
+  createIntegrationModule,
+  shutdownIntegrationModule,
+} from '../../helpers/integration/integration-module';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 import {
@@ -17,16 +19,15 @@ import {
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 
 describe('AuthService.refresh', () => {
-  let moduleRef: TestingModule;
+  let service: AuthService;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
-  let service: AuthService;
 
   const tom = USERS.TOM;
 
   beforeAll(async () => {
-    moduleRef = await createTestModule();
+    const { moduleRef } = await createIntegrationModule();
 
     jwtService = moduleRef.get(JwtService);
     jwtRuntimeService = moduleRef.get(JwtRuntimeService);
@@ -39,7 +40,7 @@ describe('AuthService.refresh', () => {
   });
 
   afterAll(async () => {
-    await shutdownTestModule(moduleRef);
+    await shutdownIntegrationModule();
   });
 
   describe('successful refresh', () => {
