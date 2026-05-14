@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
+import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { JwtService } from '@nestjs/jwt';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import ms from 'ms';
@@ -10,20 +10,15 @@ import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
-import { DataSource } from 'typeorm';
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
-import {
-  deleteRefreshSessions,
-  registerRefreshSession,
-} from '../../helpers/auth/refresh-session-registry';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
 
 describe('Auth Login', () => {
   let httpServer: Server;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
-  let dataSource: DataSource;
 
   const tom = USERS.TOM;
 
@@ -33,11 +28,10 @@ describe('Auth Login', () => {
 
     jwtService = e2eApp.moduleRef.get(JwtService);
     jwtRuntimeService = e2eApp.moduleRef.get(JwtRuntimeService);
-    dataSource = e2eApp.moduleRef.get(DataSource);
   });
 
   afterEach(async () => {
-    await deleteRefreshSessions(dataSource);
+    await cleanupE2eApp();
   });
 
   afterAll(async () => {
@@ -98,7 +92,7 @@ describe('Auth Login', () => {
     expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
     expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
-    registerRefreshSession(refreshPayload.jti);
+    addRefreshSessionJti(refreshPayload.jti);
 
     // TTL validation (config correctness)
     const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);

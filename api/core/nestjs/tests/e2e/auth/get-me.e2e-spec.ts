@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
+import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { getData, getError } from '../../helpers/http/assert-response';
 import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
 import { ENDPOINTS } from '../../constants/endpoints';
@@ -21,6 +21,10 @@ describe('Auth GetMe', () => {
 
     jwtService = e2eApp.moduleRef.get(JwtService);
     dataSource = e2eApp.moduleRef.get(DataSource);
+  });
+
+  afterEach(async () => {
+    await cleanupE2eApp();
   });
 
   afterAll(async () => {

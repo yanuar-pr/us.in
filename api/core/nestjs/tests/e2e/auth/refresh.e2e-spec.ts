@@ -2,7 +2,7 @@ import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
 import ms from 'ms';
-import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
+import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { JwtService } from '@nestjs/jwt';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import { DataSource } from 'typeorm';
@@ -14,10 +14,7 @@ import { extractAccessPayload } from '../../helpers/auth/extract-access-payload'
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
-import {
-  deleteRefreshSessions,
-  registerRefreshSession,
-} from '../../helpers/auth/refresh-session-registry';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { extractAccessToken } from '../../helpers/auth/extract-access-token';
 import { createHash } from 'crypto';
@@ -38,7 +35,7 @@ describe('Auth Refresh', () => {
   });
 
   afterEach(async () => {
-    await deleteRefreshSessions(dataSource);
+    await cleanupE2eApp();
   });
 
   afterAll(async () => {
@@ -142,7 +139,7 @@ describe('Auth Refresh', () => {
         expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
         expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
-        registerRefreshSession(refreshPayload.jti);
+        addRefreshSessionJti(refreshPayload.jti);
 
         // TTL validation (config correctness)
         const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
@@ -270,7 +267,7 @@ describe('Auth Refresh', () => {
         const rotatedRefreshToken = extractRefreshToken(refreshRes);
         const rotatedPayload = extractRefreshPayload(rotatedRefreshToken, jwtService);
 
-        registerRefreshSession(rotatedPayload.jti);
+        addRefreshSessionJti(rotatedPayload.jti);
 
         // reuse old refresh token
         const reusedRes = await tom.auth
