@@ -1,21 +1,20 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { HTTP_ERROR_CODES } from '../../../src/common/errors/http-error-codes';
 import { getError } from '../../helpers/http/assert-response';
 
 describe('API Error Contract', () => {
-  let app: INestApplication;
   let httpServer: Server;
 
   beforeAll(async () => {
-    app = await createTestApp();
-    httpServer = app.getHttpServer() as Server;
+    const e2eApp = await createE2eApp();
+    httpServer = e2eApp.httpServer;
   });
 
   afterAll(async () => {
-    await shutdownTestApp(app);
+    await shutdownE2eApp();
   });
 
   it('should always return error wrapper shape', async () => {
