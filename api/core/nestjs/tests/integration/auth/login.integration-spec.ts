@@ -46,7 +46,9 @@ describe('AuthService.login', () => {
 
     expect(result.user.id).toBeDefined();
     expect(result.user.displayName).toBe(tom.displayName);
-    expect(result.accessToken).toBeDefined();
+
+    expect(typeof result.accessToken).toBe('string');
+    expect(result.accessToken).not.toBe('');
 
     // ---- Decode access token ----
     const decodedAccess = jwtService.decode<unknown>(result.accessToken);

@@ -15,7 +15,7 @@ export function extractRefreshToken(res: Response): string {
   const cookiePrefix = `${AUTH_CONFIG.COOKIE_NAME}=`;
   const refreshTokenCookie = setCookie.find((cookie) => cookie.startsWith(cookiePrefix)) ?? '';
 
-  expect(refreshTokenCookie).toBeTruthy();
+  expect(refreshTokenCookie).not.toBe('');
   expect(refreshTokenCookie).toContain('HttpOnly');
   expect(refreshTokenCookie).toContain('Path=/');
 
@@ -26,7 +26,7 @@ export function extractRefreshToken(res: Response): string {
   const refreshToken = nameValue.slice(cookiePrefix.length);
 
   expect(typeof refreshToken).toBe('string');
-  expect(refreshToken).toBeTruthy();
+  expect(refreshToken).not.toBe('');
 
   return refreshToken;
 }
