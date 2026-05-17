@@ -3,24 +3,21 @@ import { Server } from 'http';
 import request from 'supertest';
 import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { getData, getError } from '../../helpers/http/assert-response';
-import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
+import { createE2eUserContext } from '../../helpers/e2e/create-e2e-user-context';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH } from '../../constants/auth.constants';
 import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
-import { DataSource } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 
 describe('Auth GetMe', () => {
   let httpServer: Server;
   let jwtService: JwtService;
-  let dataSource: DataSource;
 
   beforeAll(async () => {
     const e2eApp = await createE2eApp();
     httpServer = e2eApp.httpServer;
 
     jwtService = e2eApp.moduleRef.get(JwtService);
-    dataSource = e2eApp.moduleRef.get(DataSource);
   });
 
   afterEach(async () => {
@@ -32,10 +29,10 @@ describe('Auth GetMe', () => {
   });
 
   it(`GET ${ENDPOINTS.AUTH.ME} - should return user info when token is valid`, async () => {
-    const tom = await createUserContext(httpServer, 'TOM');
+    const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
     try {
-      const res = await tom.auth.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
+      const res = await tom.request.get(ENDPOINTS.AUTH.ME).expect(HttpStatus.OK);
 
       // user
       const user = getData(res);
@@ -47,7 +44,7 @@ describe('Auth GetMe', () => {
 
       expect(user['username']).toBe(tom.user.username);
     } finally {
-      await deleteUserContext(tom, dataSource, jwtService);
+      // await deleteUserContext(tom, dataSource, jwtService);
     }
   });
 

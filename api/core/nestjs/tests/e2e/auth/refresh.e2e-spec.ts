@@ -9,7 +9,7 @@ import { DataSource } from 'typeorm';
 import { ENDPOINTS } from '../../constants/endpoints';
 import { AUTH_CONFIG } from '../../../src/modules/auth/constants/auth-config.constants';
 import { getData, getError } from '../../helpers/http/assert-response';
-import { createUserContext, deleteUserContext } from '../../helpers/context/test-context';
+import { createE2eUserContext } from '../../helpers/e2e/create-e2e-user-context';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
@@ -44,10 +44,10 @@ describe('Auth Refresh', () => {
 
   describe('successful refresh', () => {
     it('should refresh access token successfully', async () => {
-      const tom = await createUserContext(httpServer, 'TOM');
+      const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
       try {
-        const res = await tom.auth
+        const res = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.OK);
@@ -85,12 +85,12 @@ describe('Auth Refresh', () => {
         expect(refreshSession.revoked_at).toBeNull();
         expect(refreshSession.replaced_by_jti).toBeNull();
       } finally {
-        await deleteUserContext(tom, dataSource, jwtService);
+        // await deleteUserContext(tom, dataSource, jwtService);
       }
     });
 
     it('should rotate refresh token', async () => {
-      const tom = await createUserContext(httpServer, 'TOM');
+      const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
       try {
         const loginRefreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
@@ -107,7 +107,7 @@ describe('Auth Refresh', () => {
         refreshSession.expires_at = expiresAt;
         await repository.save(refreshSession);
 
-        const res = await tom.auth
+        const res = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.OK);
@@ -169,7 +169,7 @@ describe('Auth Refresh', () => {
         expect(newSession.revoked_at).toBeNull();
         expect(newSession.replaced_by_jti).toBeNull();
       } finally {
-        await deleteUserContext(tom, dataSource, jwtService);
+        // await deleteUserContext(tom, dataSource, jwtService);
       }
     });
   });
@@ -195,12 +195,12 @@ describe('Auth Refresh', () => {
     });
 
     it('should reject tampered refresh token', async () => {
-      const tom = await createUserContext(httpServer, 'TOM');
+      const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
       try {
         const tamperedToken = `${tom.auth.refreshToken}tampered`;
 
-        const res = await tom.auth
+        const res = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tamperedToken}`])
           .expect(HttpStatus.UNAUTHORIZED);
@@ -208,12 +208,12 @@ describe('Auth Refresh', () => {
         const err = getError(res);
         expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
       } finally {
-        await deleteUserContext(tom, dataSource, jwtService);
+        // await deleteUserContext(tom, dataSource, jwtService);
       }
     });
 
     it('should reject expired refresh session', async () => {
-      const tom = await createUserContext(httpServer, 'TOM');
+      const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
       try {
         const refreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
@@ -227,7 +227,7 @@ describe('Auth Refresh', () => {
         refreshSession.expires_at = new Date(Date.now() - ms('1m'));
         await repository.save(refreshSession);
 
-        const res = await tom.auth
+        const res = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.UNAUTHORIZED);
@@ -236,12 +236,12 @@ describe('Auth Refresh', () => {
 
         expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
       } finally {
-        await deleteUserContext(tom, dataSource, jwtService);
+        // await deleteUserContext(tom, dataSource, jwtService);
       }
     });
 
     it('should reject reused rotated refresh token', async () => {
-      const tom = await createUserContext(httpServer, 'TOM');
+      const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
 
       try {
         const loginRefreshPayload = extractRefreshPayload(tom.auth.refreshToken, jwtService);
@@ -259,7 +259,7 @@ describe('Auth Refresh', () => {
         await repository.save(refreshSession);
 
         // first refresh -> rotates token
-        const refreshRes = await tom.auth
+        const refreshRes = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.OK);
@@ -270,7 +270,7 @@ describe('Auth Refresh', () => {
         addRefreshSessionJti(rotatedPayload.jti);
 
         // reuse old refresh token
-        const reusedRes = await tom.auth
+        const reusedRes = await tom.request
           .post(ENDPOINTS.AUTH.REFRESH)
           .set('Cookie', [`${AUTH_CONFIG.COOKIE_NAME}=${tom.auth.refreshToken}`])
           .expect(HttpStatus.UNAUTHORIZED);
@@ -279,7 +279,7 @@ describe('Auth Refresh', () => {
 
         expect(err.code).toBe(APP_ERROR_CODES.UNAUTHORIZED);
       } finally {
-        await deleteUserContext(tom, dataSource, jwtService);
+        // await deleteUserContext(tom, dataSource, jwtService);
       }
     });
   });
