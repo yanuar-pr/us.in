@@ -100,7 +100,8 @@ describe('AuthService.refresh', () => {
       assertAccessPayload(accessPayload, tom.user.id, tom.user.username, jwtRuntimeService);
 
       // ---- New refresh token ----
-      expect(result.refreshToken).toBeDefined();
+      expect(typeof result.refreshToken).toBe('string');
+      expect(result.refreshToken).not.toBe('');
 
       const refreshToken = result.refreshToken as string;
       expect(refreshToken).not.toBe(tom.auth.refreshToken);
