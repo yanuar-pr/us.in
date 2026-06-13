@@ -19,6 +19,7 @@ import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
 import { extractAccessToken } from '../../helpers/auth/extract-access-token';
 import { createHash } from 'crypto';
 import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
+import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
 
 describe('Auth Refresh', () => {
   let httpServer: Server;
@@ -109,19 +110,20 @@ describe('Auth Refresh', () => {
       expect(refreshToken).not.toBe(tom.auth.refreshToken);
 
       const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
-      expect(refreshPayload.sub).toBe(tom.user.id);
-      expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-      expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
+      assertRefreshPayload(refreshPayload, tom.user.id, jwtRuntimeService);
+      // expect(refreshPayload.sub).toBe(tom.user.id);
+      // expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+      // expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
       addRefreshSessionJti(refreshPayload.jti);
 
-      // TTL validation (config correctness)
-      const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
+      // // TTL validation (config correctness)
+      // const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
 
-      const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-      const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
+      // const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
+      // const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
 
-      expect(refreshTtl).toBe(expectedRefreshTtl);
+      // expect(refreshTtl).toBe(expectedRefreshTtl);
 
       // validate refresh sessions after refresh rotation
       const oldSession = await repository.findOneByOrFail({

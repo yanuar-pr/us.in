@@ -16,6 +16,7 @@ import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refres
 import { addRefreshSessionJti } from '../../helpers/context/test-records';
 import { createIntegrationUserContext } from '../../helpers/integration/create-integration-user-context';
 import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
+import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
 
 describe('AuthService.refresh', () => {
   let service: AuthService;
@@ -105,24 +106,25 @@ describe('AuthService.refresh', () => {
       expect(refreshToken).not.toBe(tom.auth.refreshToken);
 
       const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
-      expect(refreshPayload.sub).toBe(tom.user.id);
-      expect(typeof refreshPayload.jti).toBe('string');
-      expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-      expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
-      expect(refreshPayload.iat).toBeDefined();
-      expect(refreshPayload.exp).toBeDefined();
+      assertRefreshPayload(refreshPayload, tom.user.id, jwtRuntimeService);
+      // expect(refreshPayload.sub).toBe(tom.user.id);
+      // expect(typeof refreshPayload.jti).toBe('string');
+      // expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+      // expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
+      // expect(refreshPayload.iat).toBeDefined();
+      // expect(refreshPayload.exp).toBeDefined();
 
       expect(refreshPayload.jti).not.toBe(tom.auth.refreshPayload.jti);
 
       addRefreshSessionJti(refreshPayload.jti);
 
-      // TTL validation (config correctness)
-      const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
+      // // TTL validation (config correctness)
+      // const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
 
-      const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-      const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
+      // const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
+      // const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
 
-      expect(refreshTtl).toBe(expectedRefreshTtl);
+      // expect(refreshTtl).toBe(expectedRefreshTtl);
 
       // validate refresh sessions after refresh rotation
       const oldSession = await repository.findOneByOrFail({

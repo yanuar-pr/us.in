@@ -4,7 +4,7 @@ import request from 'supertest';
 import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { JwtService } from '@nestjs/jwt';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
-import ms from 'ms';
+// import ms from 'ms';
 import { getData, getError } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
@@ -15,6 +15,7 @@ import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payloa
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { addRefreshSessionJti } from '../../helpers/context/test-records';
 import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
+import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
 
 describe('Auth Login', () => {
   let httpServer: Server;
@@ -78,19 +79,20 @@ describe('Auth Login', () => {
     const refreshToken = extractRefreshToken(res);
 
     const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
-    expect(refreshPayload.sub).toBe(userId);
-    expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-    expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
+    assertRefreshPayload(refreshPayload, userId, jwtRuntimeService);
+    // expect(refreshPayload.sub).toBe(userId);
+    // expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
+    // expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
     addRefreshSessionJti(refreshPayload.jti);
 
-    // TTL validation (config correctness)
-    const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
+    // // TTL validation (config correctness)
+    // const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
 
-    const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-    const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
+    // const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
+    // const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
 
-    expect(refreshTtl).toBe(expectedRefreshTtl);
+    // expect(refreshTtl).toBe(expectedRefreshTtl);
   });
 
   it(`POST ${ENDPOINTS.AUTH.LOGIN} - wrong password`, async () => {
