@@ -1,4 +1,3 @@
-import { TestingModule } from '@nestjs/testing';
 import { createHash } from 'crypto';
 import ms from 'ms';
 import { JwtService } from '@nestjs/jwt';
@@ -6,27 +5,27 @@ import { DataSource } from 'typeorm';
 import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
-import { USERS } from '../../fixtures/users';
-import { createTestModule, shutdownTestModule } from '../../helpers/test-module';
+import {
+  cleanupIntegrationModule,
+  createIntegrationModule,
+  shutdownIntegrationModule,
+} from '../../helpers/integration/integration-module';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
-import {
-  deleteRefreshSessions,
-  registerRefreshSession,
-} from '../../helpers/auth/refresh-session-registry';
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
+import { createIntegrationUserContext } from '../../helpers/integration/create-integration-user-context';
+import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
+import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
 
 describe('AuthService.refresh', () => {
-  let moduleRef: TestingModule;
+  let service: AuthService;
   let jwtService: JwtService;
   let jwtRuntimeService: JwtRuntimeService;
   let dataSource: DataSource;
-  let service: AuthService;
-
-  const tom = USERS.TOM;
 
   beforeAll(async () => {
-    moduleRef = await createTestModule();
+    const { moduleRef } = await createIntegrationModule();
 
     jwtService = moduleRef.get(JwtService);
     jwtRuntimeService = moduleRef.get(JwtRuntimeService);
@@ -35,41 +34,29 @@ describe('AuthService.refresh', () => {
   });
 
   afterEach(async () => {
-    await deleteRefreshSessions(dataSource);
+    await cleanupIntegrationModule();
   });
 
   afterAll(async () => {
-    await shutdownTestModule(moduleRef);
+    await shutdownIntegrationModule();
   });
 
   describe('successful refresh', () => {
     it('should refresh access token successfully', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
-      const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
-
-      registerRefreshSession(loginRefreshPayload.jti);
-
-      const result = await service.refresh(loginResult.refreshToken, loginRefreshPayload);
+      const result = await service.refresh(tom.auth.refreshToken, tom.auth.refreshPayload);
 
       // ---- Decode access token ----
       expect(typeof result.accessToken).toBe('string');
       expect(result.accessToken).not.toBe('');
 
       const accessPayload = extractAccessPayload(result.accessToken, jwtService);
-
-      expect(accessPayload.sub).toBe(loginResult.user.id);
-      expect(accessPayload.username).toBe(tom.username);
-      expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
-      expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
-
-      // TTL validation
-      const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
-
-      const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-      const expectedAccessTtl = ms(accessExpiresIn) / 1000;
-
-      expect(accessTtl).toBe(expectedAccessTtl);
+      assertAccessPayload(accessPayload, tom.user.id, tom.user.username, jwtRuntimeService);
 
       // ---- Refresh token ----
       expect(result.refreshToken).toBeUndefined();
@@ -77,7 +64,7 @@ describe('AuthService.refresh', () => {
       // ---- Unchanged refresh session ----
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
-        jti: loginRefreshPayload.jti,
+        jti: tom.auth.refreshPayload.jti,
       });
 
       expect(refreshSession.revoked_at).toBeNull();
@@ -85,15 +72,15 @@ describe('AuthService.refresh', () => {
     });
 
     it('should rotate refresh token', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
-
-      const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
-
-      registerRefreshSession(loginRefreshPayload.jti);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
-        jti: loginRefreshPayload.jti,
+        jti: tom.auth.refreshPayload.jti,
       });
 
       // force near expiry
@@ -103,56 +90,32 @@ describe('AuthService.refresh', () => {
       refreshSession.expires_at = expiresAt;
       await repository.save(refreshSession);
 
-      const result = await service.refresh(loginResult.refreshToken, loginRefreshPayload);
+      const result = await service.refresh(tom.auth.refreshToken, tom.auth.refreshPayload);
 
       // ---- Access token ----
       expect(typeof result.accessToken).toBe('string');
       expect(result.accessToken).not.toBe('');
 
       const accessPayload = extractAccessPayload(result.accessToken, jwtService);
-
-      expect(accessPayload.sub).toBe(loginResult.user.id);
-      expect(accessPayload.username).toBe(tom.username);
-      expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
-      expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
-
-      // TTL validation (config correctness)
-      const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
-
-      const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-      const expectedAccessTtl = ms(accessExpiresIn) / 1000;
-
-      expect(accessTtl).toBe(expectedAccessTtl);
+      assertAccessPayload(accessPayload, tom.user.id, tom.user.username, jwtRuntimeService);
 
       // ---- New refresh token ----
-      expect(result.refreshToken).toBeDefined();
+      expect(typeof result.refreshToken).toBe('string');
+      expect(result.refreshToken).not.toBe('');
 
       const refreshToken = result.refreshToken as string;
-      expect(refreshToken).not.toBe(loginResult.refreshToken);
+      expect(refreshToken).not.toBe(tom.auth.refreshToken);
 
       const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
-      expect(refreshPayload.sub).toBe(loginResult.user.id);
-      expect(typeof refreshPayload.jti).toBe('string');
-      expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-      expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
-      expect(refreshPayload.iat).toBeDefined();
-      expect(refreshPayload.exp).toBeDefined();
+      assertRefreshPayload(refreshPayload, tom.user.id, jwtRuntimeService);
 
-      expect(refreshPayload.jti).not.toBe(loginRefreshPayload.jti);
+      expect(refreshPayload.jti).not.toBe(tom.auth.refreshPayload.jti);
 
-      registerRefreshSession(refreshPayload.jti);
-
-      // TTL validation (config correctness)
-      const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
-
-      const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-      const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
-
-      expect(refreshTtl).toBe(expectedRefreshTtl);
+      addRefreshSessionJti(refreshPayload.jti);
 
       // validate refresh sessions after refresh rotation
       const oldSession = await repository.findOneByOrFail({
-        jti: loginRefreshPayload.jti,
+        jti: tom.auth.refreshPayload.jti,
       });
 
       expect(oldSession.revoked_at).not.toBeNull();
@@ -162,7 +125,7 @@ describe('AuthService.refresh', () => {
         jti: refreshPayload.jti,
       });
 
-      expect(newSession.user_id).toBe(loginResult.user.id);
+      expect(newSession.user_id).toBe(tom.user.id);
       expect(newSession.refresh_token_hash).toBe(
         createHash('sha256').update(refreshToken).digest('hex'),
       );
@@ -185,56 +148,58 @@ describe('AuthService.refresh', () => {
     });
 
     it('should reject missing refresh token', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
-      const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
-
-      registerRefreshSession(refreshPayload.jti);
-
-      await expect(service.refresh('', refreshPayload)).rejects.toThrow();
+      await expect(service.refresh('', tom.auth.refreshPayload)).rejects.toThrow();
     });
 
     it('should reject tampered refresh token', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
-      const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
+      const tamperedToken = `${tom.auth.refreshToken}tampered`;
 
-      registerRefreshSession(refreshPayload.jti);
-
-      const tamperedToken = `${loginResult.refreshToken}tampered`;
-
-      await expect(service.refresh(tamperedToken, refreshPayload)).rejects.toThrow();
+      await expect(service.refresh(tamperedToken, tom.auth.refreshPayload)).rejects.toThrow();
     });
 
     it('should reject expired refresh session', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
-
-      const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
-
-      registerRefreshSession(refreshPayload.jti);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
-        jti: refreshPayload.jti,
+        jti: tom.auth.refreshPayload.jti,
       });
 
       // force expired
       refreshSession.expires_at = new Date(Date.now() - ms('1m'));
       await repository.save(refreshSession);
 
-      await expect(service.refresh(loginResult.refreshToken, refreshPayload)).rejects.toThrow();
+      await expect(
+        service.refresh(tom.auth.refreshToken, tom.auth.refreshPayload),
+      ).rejects.toThrow();
     });
 
     it('should reject reused rotated refresh token', async () => {
-      const loginResult = await service.login(tom.username, tom.password);
-
-      const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
-
-      registerRefreshSession(loginRefreshPayload.jti);
+      const tom = await createIntegrationUserContext({
+        service,
+        userKey: 'TOM',
+        jwtService,
+      });
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
-        jti: loginRefreshPayload.jti,
+        jti: tom.auth.refreshPayload.jti,
       });
 
       // force token near expiry
@@ -245,18 +210,18 @@ describe('AuthService.refresh', () => {
       await repository.save(refreshSession);
 
       // first refresh -> rotate success
-      const rotatedResult = await service.refresh(loginResult.refreshToken, loginRefreshPayload);
+      const rotatedResult = await service.refresh(tom.auth.refreshToken, tom.auth.refreshPayload);
 
       const rotatedRefreshPayload = extractRefreshPayload(
         rotatedResult.refreshToken as string,
         jwtService,
       );
 
-      registerRefreshSession(rotatedRefreshPayload.jti);
+      addRefreshSessionJti(rotatedRefreshPayload.jti);
 
       // reuse old refresh token
       await expect(
-        service.refresh(loginResult.refreshToken, loginRefreshPayload),
+        service.refresh(tom.auth.refreshToken, tom.auth.refreshPayload),
       ).rejects.toThrow();
     });
   });
