@@ -63,23 +63,7 @@ describe('AuthService.login', () => {
     expect(decodedAccess).toHaveProperty('iss');
     expect(decodedAccess).toHaveProperty('aud');
 
-    // const accessClaims = decodedAccess as Record<string, unknown>;
-    // expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
-    // expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
-
     const accessPayload = decodedAccess as AccessTokenPayload;
-    // expect(accessClaims.sub).toBe(result.user.id);
-    // expect(accessClaims.username).toBe(tom.username);
-    // expect(accessPayload.iat).toBeDefined();
-    // expect(accessPayload.exp).toBeDefined();
-
-    // // TTL validation (config correctness)
-    // const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
-
-    // const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-    // const expectedAccessTtl = ms(accessExpiresIn) / 1000;
-
-    // expect(accessTtl).toBe(expectedAccessTtl);
     assertAccessPayload(accessPayload, result.user.id, tom.username, jwtRuntimeService);
 
     // ---- Decode refresh token ----

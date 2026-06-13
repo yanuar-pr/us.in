@@ -55,19 +55,6 @@ describe('AuthService.refresh', () => {
       expect(result.accessToken).not.toBe('');
 
       const accessPayload = extractAccessPayload(result.accessToken, jwtService);
-
-      // expect(accessPayload.sub).toBe(tom.user.id);
-      // expect(accessPayload.username).toBe(tom.user.username);
-      // expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
-      // expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
-
-      // // TTL validation
-      // const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
-
-      // const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-      // const expectedAccessTtl = ms(accessExpiresIn) / 1000;
-
-      // expect(accessTtl).toBe(expectedAccessTtl);
       assertAccessPayload(accessPayload, tom.user.id, tom.user.username, jwtRuntimeService);
 
       // ---- Refresh token ----
@@ -109,19 +96,6 @@ describe('AuthService.refresh', () => {
       expect(result.accessToken).not.toBe('');
 
       const accessPayload = extractAccessPayload(result.accessToken, jwtService);
-
-      // expect(accessPayload.sub).toBe(tom.user.id);
-      // expect(accessPayload.username).toBe(tom.user.username);
-      // expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
-      // expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
-
-      // // TTL validation (config correctness)
-      // const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
-
-      // const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-      // const expectedAccessTtl = ms(accessExpiresIn) / 1000;
-
-      // expect(accessTtl).toBe(expectedAccessTtl);
       assertAccessPayload(accessPayload, tom.user.id, tom.user.username, jwtRuntimeService);
 
       // ---- New refresh token ----
