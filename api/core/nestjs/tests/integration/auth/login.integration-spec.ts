@@ -8,13 +8,14 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { USERS } from '../../fixtures/users';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
-import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
+// import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { addRefreshSessionJti } from '../../helpers/context/test-records';
 import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
 import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
+import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 
 describe('AuthService.login', () => {
   let service: AuthService;
@@ -52,18 +53,19 @@ describe('AuthService.login', () => {
     expect(result.accessToken).not.toBe('');
 
     // ---- Decode access token ----
-    const decodedAccess = jwtService.decode<unknown>(result.accessToken);
+    const accessPayload = extractAccessPayload(result.accessToken, jwtService);
+    // const decodedAccess = jwtService.decode<unknown>(result.accessToken);
 
-    expect(decodedAccess).not.toBeNull();
-    expect(typeof decodedAccess).toBe('object');
-    expect(decodedAccess).toHaveProperty('sub');
-    expect(decodedAccess).toHaveProperty('username');
-    expect(decodedAccess).toHaveProperty('iat');
-    expect(decodedAccess).toHaveProperty('exp');
-    expect(decodedAccess).toHaveProperty('iss');
-    expect(decodedAccess).toHaveProperty('aud');
+    // expect(decodedAccess).not.toBeNull();
+    // expect(typeof decodedAccess).toBe('object');
+    // expect(decodedAccess).toHaveProperty('sub');
+    // expect(decodedAccess).toHaveProperty('username');
+    // expect(decodedAccess).toHaveProperty('iat');
+    // expect(decodedAccess).toHaveProperty('exp');
+    // expect(decodedAccess).toHaveProperty('iss');
+    // expect(decodedAccess).toHaveProperty('aud');
 
-    const accessPayload = decodedAccess as AccessTokenPayload;
+    // const accessPayload = decodedAccess as AccessTokenPayload;
     assertAccessPayload(accessPayload, result.user.id, tom.username, jwtRuntimeService);
 
     // ---- Decode refresh token ----
