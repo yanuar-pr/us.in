@@ -4,7 +4,6 @@ import request from 'supertest';
 import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
 import { JwtService } from '@nestjs/jwt';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
-// import ms from 'ms';
 import { getData, getError } from '../../helpers/http/assert-response';
 import { USERS } from '../../fixtures/users';
 import { ENDPOINTS } from '../../constants/endpoints';
@@ -80,19 +79,8 @@ describe('Auth Login', () => {
 
     const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
     assertRefreshPayload(refreshPayload, userId, jwtRuntimeService);
-    // expect(refreshPayload.sub).toBe(userId);
-    // expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-    // expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
 
     addRefreshSessionJti(refreshPayload.jti);
-
-    // // TTL validation (config correctness)
-    // const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
-
-    // const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-    // const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
-
-    // expect(refreshTtl).toBe(expectedRefreshTtl);
   });
 
   it(`POST ${ENDPOINTS.AUTH.LOGIN} - wrong password`, async () => {

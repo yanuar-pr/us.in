@@ -8,7 +8,6 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { USERS } from '../../fixtures/users';
 import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
-// import ms from 'ms';
 import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-token-payload.interface';
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 import { DataSource } from 'typeorm';
@@ -81,22 +80,8 @@ describe('AuthService.login', () => {
 
     const refreshPayload = decodedRefresh as RefreshTokenPayload;
     assertRefreshPayload(refreshPayload, result.user.id, jwtRuntimeService);
-    // expect(refreshPayload.sub).toBe(result.user.id);
-    // expect(typeof refreshPayload.jti).toBe('string');
-    // expect(refreshPayload.iss).toBe(jwtRuntimeService.getRefreshIssuer());
-    // expect(refreshPayload.aud).toBe(jwtRuntimeService.getRefreshAudience());
-    // expect(refreshPayload.iat).toBeDefined();
-    // expect(refreshPayload.exp).toBeDefined();
 
     addRefreshSessionJti(refreshPayload.jti);
-
-    // // TTL validation (config correctness)
-    // const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
-
-    // const refreshExpiresIn = jwtRuntimeService.getRefreshExpiresIn();
-    // const expectedRefreshTtl = ms(refreshExpiresIn) / 1000;
-
-    // expect(refreshTtl).toBe(expectedRefreshTtl);
 
     // ---- Stored refresh session ----
     const refreshSessionRepository = dataSource.getRepository(RefreshSessionEntity);
