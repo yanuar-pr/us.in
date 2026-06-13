@@ -14,6 +14,7 @@ import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refres
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { addRefreshSessionJti } from '../../helpers/context/test-records';
+import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
 
 describe('AuthService.login', () => {
   let service: AuthService;
@@ -62,23 +63,24 @@ describe('AuthService.login', () => {
     expect(decodedAccess).toHaveProperty('iss');
     expect(decodedAccess).toHaveProperty('aud');
 
-    const accessClaims = decodedAccess as Record<string, unknown>;
-    expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
-    expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
+    // const accessClaims = decodedAccess as Record<string, unknown>;
+    // expect(accessClaims['iss']).toBe(jwtRuntimeService.getAccessIssuer());
+    // expect(accessClaims['aud']).toBe(jwtRuntimeService.getAccessAudience());
 
     const accessPayload = decodedAccess as AccessTokenPayload;
-    expect(accessClaims.sub).toBe(result.user.id);
-    expect(accessClaims.username).toBe(tom.username);
-    expect(accessPayload.iat).toBeDefined();
-    expect(accessPayload.exp).toBeDefined();
+    // expect(accessClaims.sub).toBe(result.user.id);
+    // expect(accessClaims.username).toBe(tom.username);
+    // expect(accessPayload.iat).toBeDefined();
+    // expect(accessPayload.exp).toBeDefined();
 
-    // TTL validation (config correctness)
-    const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
+    // // TTL validation (config correctness)
+    // const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
 
-    const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-    const expectedAccessTtl = ms(accessExpiresIn) / 1000;
+    // const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
+    // const expectedAccessTtl = ms(accessExpiresIn) / 1000;
 
-    expect(accessTtl).toBe(expectedAccessTtl);
+    // expect(accessTtl).toBe(expectedAccessTtl);
+    assertAccessPayload(accessPayload, result.user.id, tom.username, jwtRuntimeService);
 
     // ---- Decode refresh token ----
     const decodedRefresh = jwtService.decode<unknown>(result.refreshToken);

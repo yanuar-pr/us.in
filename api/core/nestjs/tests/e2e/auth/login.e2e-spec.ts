@@ -14,6 +14,7 @@ import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { addRefreshSessionJti } from '../../helpers/context/test-records';
+import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
 
 describe('Auth Login', () => {
   let httpServer: Server;
@@ -71,18 +72,19 @@ describe('Auth Login', () => {
 
     // ---- Decode access token ----
     const accessPayload = extractAccessPayload(accessToken, jwtService);
-    expect(accessPayload.sub).toBe(userId);
-    expect(accessPayload.username).toBe(tom.username);
-    expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
-    expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
+    // expect(accessPayload.sub).toBe(userId);
+    // expect(accessPayload.username).toBe(tom.username);
+    // expect(accessPayload.iss).toBe(jwtRuntimeService.getAccessIssuer());
+    // expect(accessPayload.aud).toBe(jwtRuntimeService.getAccessAudience());
 
-    // TTL validation (config correctness)
-    const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
+    // // TTL validation (config correctness)
+    // const accessTtl = (accessPayload.exp as number) - (accessPayload.iat as number);
 
-    const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
-    const expectedAccessTtl = ms(accessExpiresIn) / 1000;
+    // const accessExpiresIn = jwtRuntimeService.getAccessExpiresIn();
+    // const expectedAccessTtl = ms(accessExpiresIn) / 1000;
 
-    expect(accessTtl).toBe(expectedAccessTtl);
+    // expect(accessTtl).toBe(expectedAccessTtl);
+    assertAccessPayload(accessPayload, userId, tom.username, jwtRuntimeService);
 
     // ---- Decode refresh token ----
     const refreshToken = extractRefreshToken(res);
