@@ -20,12 +20,22 @@ export class CookieRuntimeService {
     res.cookie(AUTH_CONFIG.COOKIE_NAME, refreshToken, this.getRefreshTokenCookieOptions());
   }
 
-  private getRefreshTokenCookieOptions(): CookieOptions {
+  clearRefreshTokenCookie(res: Response): void {
+    res.clearCookie(AUTH_CONFIG.COOKIE_NAME, this.getBaseRefreshTokenCookieOptions());
+  }
+
+  private getBaseRefreshTokenCookieOptions(): CookieOptions {
     return {
       httpOnly: AUTH_CONFIG.COOKIE_HTTP_ONLY,
       secure: this.secure,
       sameSite: AUTH_CONFIG.COOKIE_SAME_SITE,
       path: '/',
+    };
+  }
+
+  private getRefreshTokenCookieOptions(): CookieOptions {
+    return {
+      ...this.getBaseRefreshTokenCookieOptions(),
       maxAge: ms(this.jwtRuntime.getRefreshExpiresIn()),
     };
   }

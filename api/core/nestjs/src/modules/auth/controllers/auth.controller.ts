@@ -13,6 +13,7 @@ import { AuthService } from '../services/auth.service';
 import { LoginRequestDto } from '../dtos/login.request.dto';
 import { LoginResponseDto } from '../dtos/login.response.dto';
 import { RefreshResponseDto } from '../dtos/refresh.response.dto';
+import { LogoutResponseDto } from '../dtos/logout.response.dto';
 import { JwtAccessGuard } from '../guards/jwt-access.guard';
 import { JwtRefreshGuard } from '../guards/jwt-refresh.guard';
 import { AccessTokenPayload } from '../interfaces/access-token-payload.interface';
@@ -20,6 +21,8 @@ import { MeResponseDto } from '../dtos/me.response.dto';
 import { CookieRuntimeService } from '../services/cookie.runtime.service';
 import type { Response } from 'express';
 import { RefreshRequestUser } from '../interfaces/refresh-request-user.interface';
+import type { RequestWithCookies } from '../interfaces/request-with-cookies.interface';
+import { extractRefreshToken } from '../utils/jwt-refresh-token-extractor.util';
 
 @Controller('auth')
 export class AuthController {
@@ -59,6 +62,22 @@ export class AuthController {
 
     return {
       accessToken: result.accessToken,
+    };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(
+    @Req() req: RequestWithCookies,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LogoutResponseDto> {
+    const refreshToken = extractRefreshToken(req);
+
+    this.cookieRuntime.clearRefreshTokenCookie(res);
+    await this.authService.logout(refreshToken);
+
+    return {
+      status: 'ok',
     };
   }
 

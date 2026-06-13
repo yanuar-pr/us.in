@@ -68,6 +68,17 @@ export class RefreshSessionsRepository {
     return (result.affected ?? 0) === 1;
   }
 
+  async revokeSession(jti: string, revokedAt: Date, manager?: EntityManager): Promise<boolean> {
+    const result = await this.getRepo(manager).update(
+      { jti, revoked_at: IsNull(), replaced_by_jti: IsNull() },
+      {
+        revoked_at: revokedAt,
+      },
+    );
+
+    return (result.affected ?? 0) === 1;
+  }
+
   private getRepo(manager?: EntityManager): Repository<RefreshSessionEntity> {
     return manager ? manager.getRepository(RefreshSessionEntity) : this.repo;
   }
