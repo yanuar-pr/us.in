@@ -7,16 +7,14 @@ import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtim
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
 import { USERS } from '../../fixtures/users';
 import {
+  cleanupIntegrationModule,
   createIntegrationModule,
   shutdownIntegrationModule,
 } from '../../helpers/integration/integration-module';
 import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
 import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
-import {
-  deleteRefreshSessions,
-  registerRefreshSession,
-} from '../../helpers/auth/refresh-session-registry';
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
 
 describe('AuthService.refresh', () => {
   let service: AuthService;
@@ -36,7 +34,7 @@ describe('AuthService.refresh', () => {
   });
 
   afterEach(async () => {
-    await deleteRefreshSessions(dataSource);
+    await cleanupIntegrationModule();
   });
 
   afterAll(async () => {
@@ -49,7 +47,7 @@ describe('AuthService.refresh', () => {
 
       const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(loginRefreshPayload.jti);
+      addRefreshSessionJti(loginRefreshPayload.jti);
 
       const result = await service.refresh(loginResult.refreshToken, loginRefreshPayload);
 
@@ -90,7 +88,7 @@ describe('AuthService.refresh', () => {
 
       const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(loginRefreshPayload.jti);
+      addRefreshSessionJti(loginRefreshPayload.jti);
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
@@ -141,7 +139,7 @@ describe('AuthService.refresh', () => {
 
       expect(refreshPayload.jti).not.toBe(loginRefreshPayload.jti);
 
-      registerRefreshSession(refreshPayload.jti);
+      addRefreshSessionJti(refreshPayload.jti);
 
       // TTL validation (config correctness)
       const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
@@ -190,7 +188,7 @@ describe('AuthService.refresh', () => {
 
       const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(refreshPayload.jti);
+      addRefreshSessionJti(refreshPayload.jti);
 
       await expect(service.refresh('', refreshPayload)).rejects.toThrow();
     });
@@ -200,7 +198,7 @@ describe('AuthService.refresh', () => {
 
       const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(refreshPayload.jti);
+      addRefreshSessionJti(refreshPayload.jti);
 
       const tamperedToken = `${loginResult.refreshToken}tampered`;
 
@@ -212,7 +210,7 @@ describe('AuthService.refresh', () => {
 
       const refreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(refreshPayload.jti);
+      addRefreshSessionJti(refreshPayload.jti);
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
@@ -231,7 +229,7 @@ describe('AuthService.refresh', () => {
 
       const loginRefreshPayload = extractRefreshPayload(loginResult.refreshToken, jwtService);
 
-      registerRefreshSession(loginRefreshPayload.jti);
+      addRefreshSessionJti(loginRefreshPayload.jti);
 
       const repository = dataSource.getRepository(RefreshSessionEntity);
       const refreshSession = await repository.findOneByOrFail({
@@ -253,7 +251,7 @@ describe('AuthService.refresh', () => {
         jwtService,
       );
 
-      registerRefreshSession(rotatedRefreshPayload.jti);
+      addRefreshSessionJti(rotatedRefreshPayload.jti);
 
       // reuse old refresh token
       await expect(

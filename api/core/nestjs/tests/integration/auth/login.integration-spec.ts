@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { AuthService } from '../../../src/modules/auth/services/auth.service';
 import {
+  cleanupIntegrationModule,
   createIntegrationModule,
   shutdownIntegrationModule,
 } from '../../helpers/integration/integration-module';
@@ -12,10 +13,7 @@ import { AccessTokenPayload } from '../../../src/modules/auth/interfaces/access-
 import { RefreshTokenPayload } from '../../../src/modules/auth/interfaces/refresh-token-payload.interface';
 import { DataSource } from 'typeorm';
 import { RefreshSessionEntity } from '../../../src/modules/auth/entities/refresh-session.entity';
-import {
-  deleteRefreshSessions,
-  registerRefreshSession,
-} from '../../helpers/auth/refresh-session-registry';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
 
 describe('AuthService.login', () => {
   let service: AuthService;
@@ -36,7 +34,7 @@ describe('AuthService.login', () => {
   });
 
   afterEach(async () => {
-    await deleteRefreshSessions(dataSource);
+    await cleanupIntegrationModule();
   });
 
   afterAll(async () => {
@@ -102,7 +100,7 @@ describe('AuthService.login', () => {
     expect(refreshPayload.iat).toBeDefined();
     expect(refreshPayload.exp).toBeDefined();
 
-    registerRefreshSession(refreshPayload.jti);
+    addRefreshSessionJti(refreshPayload.jti);
 
     // TTL validation (config correctness)
     const refreshTtl = (refreshPayload.exp as number) - (refreshPayload.iat as number);
