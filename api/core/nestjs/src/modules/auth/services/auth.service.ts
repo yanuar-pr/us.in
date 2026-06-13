@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { JwtService, JwtSignOptions } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions, JwtVerifyOptions } from '@nestjs/jwt';
 import { UsersRepository } from '../../users/repositories/users.repository';
 import { LoginResult } from '../types/login-result.type';
 import { RefreshResult } from '../types/refresh-result.type';
@@ -131,6 +131,20 @@ export class AuthService {
     };
   }
 
+  async logout(refreshToken: string | null): Promise<void> {
+    if (!refreshToken) {
+      return;
+    }
+
+    const refreshPayload = await this.getLogoutRefreshPayload(refreshToken);
+
+    if (!refreshPayload?.jti) {
+      return;
+    }
+
+    await this.refreshSessionsRepository.revokeSession(refreshPayload.jti, new Date());
+  }
+
   private async generateAccessToken(sub: string, username: string): Promise<string> {
     const payload = {
       sub,
@@ -154,6 +168,32 @@ export class AuthService {
       issuer: this.jwtRuntime.getRefreshIssuer(),
       audience: this.jwtRuntime.getRefreshAudience(),
     };
+  }
+
+  private getRefreshTokenVerifyOptions(): JwtVerifyOptions {
+    return {
+      secret: this.jwtRuntime.getRefreshSecret(),
+      issuer: this.jwtRuntime.getRefreshIssuer(),
+      audience: this.jwtRuntime.getRefreshAudience(),
+      ignoreExpiration: true,
+    };
+  }
+
+  private async getLogoutRefreshPayload(refreshToken: string): Promise<RefreshTokenPayload | null> {
+    try {
+      const payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
+        refreshToken,
+        this.getRefreshTokenVerifyOptions(),
+      );
+
+      if (typeof payload.sub !== 'string' || typeof payload.jti !== 'string') {
+        return null;
+      }
+
+      return payload;
+    } catch {
+      return null;
+    }
   }
 
   private async generateRefreshToken(payload: RefreshTokenPayload): Promise<string> {
