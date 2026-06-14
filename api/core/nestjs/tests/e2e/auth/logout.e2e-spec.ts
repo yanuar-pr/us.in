@@ -88,11 +88,12 @@ describe('Auth Logout', () => {
 
   it('should ignore already revoked session', async () => {
     const tom = await createE2eUserContext({ httpServer, userKey: 'TOM', jwtService });
+    const alreadyRevokedAt = new Date('2026-01-01T00:00:00.000Z');
     const refreshSession = await refreshSessionsRepository.findOneByOrFail({
       jti: tom.auth.refreshPayload.jti,
     });
 
-    refreshSession.revoked_at = new Date();
+    refreshSession.revoked_at = alreadyRevokedAt;
     await refreshSessionsRepository.save(refreshSession);
 
     const res = await tom.request
@@ -107,7 +108,7 @@ describe('Auth Logout', () => {
       jti: tom.auth.refreshPayload.jti,
     });
 
-    expect(revokedSession.revoked_at).not.toBeNull();
+    expect(revokedSession.revoked_at).toEqual(alreadyRevokedAt);
     expect(revokedSession.replaced_by_jti).toBeNull();
   });
 
