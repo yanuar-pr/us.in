@@ -26,7 +26,7 @@ FROM (
          'bcrypt' AS password_algo
   UNION ALL
   SELECT 'jerry',
-         '$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG',
+         '$argon2id$v=19$m=65536,t=3,p=4$oOn/F/3OQZnwTJCiiGC1sQ$j6MhcAzeMZ8hUZG0yO5RX+I+ck3sUvQialTU5J7kSq0',
          'argon2id'
 ) c
 JOIN users u ON u.username = c.username
