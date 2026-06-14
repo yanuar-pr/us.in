@@ -23,12 +23,14 @@ import type { Response } from 'express';
 import { RefreshRequestUser } from '../interfaces/refresh-request-user.interface';
 import type { RequestWithCookies } from '../interfaces/request-with-cookies.interface';
 import { extractRefreshToken } from '../utils/jwt-refresh-token-extractor.util';
+import { LogoutAllUseCase } from '../use-cases/logout-all.use-case';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly cookieRuntime: CookieRuntimeService,
+    private readonly logoutAllUseCase: LogoutAllUseCase,
   ) {}
 
   @Post('login')
@@ -79,6 +81,17 @@ export class AuthController {
     return {
       status: 'ok',
     };
+  }
+
+  @Post('logout-all')
+  @UseGuards(JwtAccessGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logoutAll(
+    @Req() req: { user: AccessTokenPayload },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.logoutAllUseCase.execute(req.user.sub);
+    this.cookieRuntime.clearRefreshTokenCookie(res);
   }
 
   @Get('me')
