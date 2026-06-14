@@ -7,12 +7,14 @@ import { PasswordHasherService } from '../../../../common/security/password-hash
 import { PasswordHasher } from '../../../../common/security/password-hasher.interface';
 import { JwtRuntimeService } from '../jwt-runtime.service';
 import { InvalidCredentialsException } from '../../exceptions/auth.exceptions';
-import { UserLoginRecord } from '../../../users/types/user-login.record';
 import { RefreshSessionsRepository } from '../../repositories/refresh-sessions.repository';
 import { TransactionManager } from '../../../../common/infrastructure/database/transaction.manager';
 import {
   createJwtRuntimeServiceMock,
   MOCK_JWT_RUNTIME,
+  MOCK_LOGIN_RECORD,
+  MOCK_REFRESH_DECODED,
+  MOCK_TOKENS,
   USER_ID,
   tom,
 } from './helpers/auth-service-test.fixtures';
@@ -24,24 +26,6 @@ describe('AuthService.login', () => {
   let usersRepository: jest.Mocked<UsersRepository>;
   let passwordHasherService: jest.Mocked<PasswordHasherService>;
   let refreshSessionsRepository: jest.Mocked<RefreshSessionsRepository>;
-
-  const MOCK_LOGIN_RECORD: UserLoginRecord = {
-    id: USER_ID,
-    username: tom.username,
-    display_name: tom.displayName,
-    password_hash: 'hashed-password',
-  };
-
-  const MOCK_TOKENS = {
-    access: 'mock-access-token',
-    refresh: 'mock-refresh-token',
-  };
-
-  const MOCK_REFRESH_DECODED = {
-    sub: USER_ID,
-    jti: 'decoded-jti',
-    exp: 3000,
-  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
