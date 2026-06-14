@@ -7,7 +7,7 @@ import { TransactionManager } from '../../../../common/infrastructure/database/t
 import { PasswordHasherService } from '../../../../common/security/password-hasher.service';
 import { JwtRuntimeService } from '../jwt-runtime.service';
 import { AccessTokenPayload } from '../../interfaces/access-token-payload.interface';
-import { USER_ID } from './helpers/auth-service-test.fixtures';
+import { createJwtRuntimeServiceMock, USER_ID } from './helpers/auth-service-test.fixtures';
 
 describe('AuthService.getMe', () => {
   let service: AuthService;
@@ -35,14 +35,7 @@ describe('AuthService.getMe', () => {
         },
         {
           provide: JwtRuntimeService,
-          useValue: {
-            getAccessExpiresIn: jest.fn(),
-            getAccessSecret: jest.fn(),
-            getRefreshExpiresIn: jest.fn(),
-            getRefreshSecret: jest.fn(),
-            getRefreshIssuer: jest.fn(),
-            getRefreshAudience: jest.fn(),
-          },
+          useValue: createJwtRuntimeServiceMock(),
         },
         {
           provide: RefreshSessionsRepository,
