@@ -7,7 +7,7 @@ import { JwtRuntimeService } from '../jwt-runtime.service';
 import { RefreshSessionsRepository } from '../../repositories/refresh-sessions.repository';
 import { TransactionManager } from '../../../../common/infrastructure/database/transaction.manager';
 import {
-  MOCK_JWT_RUNTIME,
+  createJwtRuntimeServiceMock,
   MOCK_REFRESH_PAYLOAD,
   MOCK_REFRESH_SESSION,
   NOW,
@@ -45,14 +45,7 @@ describe('AuthService.refresh', () => {
         },
         {
           provide: JwtRuntimeService,
-          useValue: {
-            getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
-            getAccessSecret: jest.fn().mockReturnValue('test-secret'),
-            getRefreshExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshExpiresIn),
-            getRefreshSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshSecret),
-            getRefreshIssuer: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshIssuer),
-            getRefreshAudience: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshAudience),
-          },
+          useValue: createJwtRuntimeServiceMock(),
         },
         {
           provide: RefreshSessionsRepository,

@@ -10,7 +10,12 @@ import { InvalidCredentialsException } from '../../exceptions/auth.exceptions';
 import { UserLoginRecord } from '../../../users/types/user-login.record';
 import { RefreshSessionsRepository } from '../../repositories/refresh-sessions.repository';
 import { TransactionManager } from '../../../../common/infrastructure/database/transaction.manager';
-import { USER_ID, tom } from './helpers/auth-service-test.fixtures';
+import {
+  createJwtRuntimeServiceMock,
+  MOCK_JWT_RUNTIME,
+  USER_ID,
+  tom,
+} from './helpers/auth-service-test.fixtures';
 
 describe('AuthService.login', () => {
   let service: AuthService;
@@ -38,13 +43,6 @@ describe('AuthService.login', () => {
     exp: 3000,
   };
 
-  const MOCK_JWT_RUNTIME = {
-    refreshSecret: 'test-refresh-secret',
-    refreshExpiresIn: '7d',
-    refreshIssuer: 'test-refresh-issuer',
-    refreshAudience: 'test-refresh-audience',
-  };
-
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -68,14 +66,7 @@ describe('AuthService.login', () => {
         },
         {
           provide: JwtRuntimeService,
-          useValue: {
-            getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
-            getAccessSecret: jest.fn().mockReturnValue('test-secret'),
-            getRefreshExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshExpiresIn),
-            getRefreshSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshSecret),
-            getRefreshIssuer: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshIssuer),
-            getRefreshAudience: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshAudience),
-          },
+          useValue: createJwtRuntimeServiceMock(),
         },
         {
           provide: RefreshSessionsRepository,

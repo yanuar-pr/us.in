@@ -6,7 +6,12 @@ import { PasswordHasherService } from '../../../../common/security/password-hash
 import { JwtRuntimeService } from '../jwt-runtime.service';
 import { RefreshSessionsRepository } from '../../repositories/refresh-sessions.repository';
 import { TransactionManager } from '../../../../common/infrastructure/database/transaction.manager';
-import { MOCK_JWT_RUNTIME, MOCK_REFRESH_PAYLOAD, NOW } from './helpers/auth-service-test.fixtures';
+import {
+  createJwtRuntimeServiceMock,
+  MOCK_JWT_RUNTIME,
+  MOCK_REFRESH_PAYLOAD,
+  NOW,
+} from './helpers/auth-service-test.fixtures';
 
 describe('AuthService.logout', () => {
   let service: AuthService;
@@ -43,14 +48,7 @@ describe('AuthService.logout', () => {
         },
         {
           provide: JwtRuntimeService,
-          useValue: {
-            getAccessExpiresIn: jest.fn().mockReturnValue('15m'),
-            getAccessSecret: jest.fn().mockReturnValue('test-secret'),
-            getRefreshExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshExpiresIn),
-            getRefreshSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshSecret),
-            getRefreshIssuer: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshIssuer),
-            getRefreshAudience: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshAudience),
-          },
+          useValue: createJwtRuntimeServiceMock(),
         },
         {
           provide: RefreshSessionsRepository,
