@@ -79,6 +79,21 @@ export class RefreshSessionsRepository {
     return (result.affected ?? 0) === 1;
   }
 
+  async revokeAllByUserId(
+    userId: string,
+    revokedAt: Date,
+    manager?: EntityManager,
+  ): Promise<number> {
+    const result = await this.getRepo(manager).update(
+      { user_id: userId, revoked_at: IsNull(), replaced_by_jti: IsNull() },
+      {
+        revoked_at: revokedAt,
+      },
+    );
+
+    return result.affected ?? 0;
+  }
+
   private getRepo(manager?: EntityManager): Repository<RefreshSessionEntity> {
     return manager ? manager.getRepository(RefreshSessionEntity) : this.repo;
   }
