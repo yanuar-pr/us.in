@@ -27,11 +27,24 @@ export const MOCK_REFRESH_DECODED = {
 };
 
 export const MOCK_JWT_RUNTIME = {
+  accessSecret: 'test-secret',
+  accessExpiresIn: '15m',
   refreshSecret: 'test-refresh-secret',
   refreshExpiresIn: '7d',
   refreshIssuer: 'test-refresh-issuer',
   refreshAudience: 'test-refresh-audience',
 };
+
+export function createJwtRuntimeServiceMock() {
+  return {
+    getAccessExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.accessExpiresIn),
+    getAccessSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.accessSecret),
+    getRefreshExpiresIn: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshExpiresIn),
+    getRefreshSecret: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshSecret),
+    getRefreshIssuer: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshIssuer),
+    getRefreshAudience: jest.fn().mockReturnValue(MOCK_JWT_RUNTIME.refreshAudience),
+  };
+}
 
 export const NOW = new Date('2026-01-01T00:00:00Z');
 
