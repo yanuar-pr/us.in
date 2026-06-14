@@ -16,6 +16,7 @@ import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { RefreshSessionEntity } from './entities/refresh-session.entity';
 import { RefreshSessionsRepository } from './repositories/refresh-sessions.repository';
+import { LogoutAllUseCase } from './use-cases/logout-all.use-case';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { RefreshSessionsRepository } from './repositories/refresh-sessions.repos
     CookieRuntimeService,
     JwtAccessStrategy,
     JwtRefreshStrategy,
+    LogoutAllUseCase,
   ],
 })
 export class AuthModule {}
