@@ -1,302 +1,320 @@
 # us.in
 
-## Project Overview
+## Overview
 
-**us.in** is a portfolio project for a task management platform, showcasing modular and versioned system design to support team collaboration across tasks, documentation, and workflows.
+**us.in** is a portfolio project for a collaborative task management platform.
 
-The repository evolves through clearly scoped versions so that learners and reviewers can explore the system incrementally as new capabilities are introduced.
+The project is intentionally developed as a collection of independent but related applications, allowing each architectural boundary to evolve separately while remaining part of a larger ecosystem.
 
-Each version focuses on a specific architectural boundary while preserving earlier milestones for reference and experimentation.
+The long-term vision includes:
 
-The long-term goal of the project is to demonstrate:
+- Backend services
+- Web applications
+- Mobile applications
+- External integrations
+- Shared database design
+- Multi-version system evolution
 
-- clean backend architecture
-- version-based system evolution
-- multi-database support
-- multi-language backend implementations
+Rather than building a large monolithic application from the beginning, the platform evolves through small and well-defined milestones.
 
-## Project Scope
+Each version focuses on a specific architectural objective while preserving previous milestones for learning, experimentation, and comparison.
 
-The overall domain of the project is **task management**.
+---
 
-However, development is intentionally staged through versions to avoid premature complexity.
+## Current Status
 
-## Structure
+### Available Components
 
-```
+| Area               | Technology            | Status    |
+| ------------------ | --------------------- | --------- |
+| Backend API        | NestJS                | Available |
+| Web Application    | Next.js               | Planned   |
+| Mobile Application | Android               | Planned   |
+| Integrations       | OAuth / Notifications | Planned   |
+| Database           | MySQL                 | Available |
+
+### Current Focus
+
+The current implementation establishes the platform's authentication and session-management foundation through the NestJS backend service.
+
+Implemented capabilities include:
+
+- Login
+- JWT authentication
+- Refresh token rotation
+- Session persistence
+- Logout
+- Logout-all
+- Multi-session support
+- Automated testing
+
+---
+
+## Repository Structure
+
+```text
 us.in
 │
 ├─ api/
 │   ├─ core/
-│   │   └─ nestjs/           # core backend services
+│   │   └─ nestjs/
 │   │
-│   └─ integrations/         # external systems and 3rd-party services
-│       ├─ oauth/            # future OAuth providers
-│       └─ notifications/    # email, push, messaging services
+│   └─ integrations/
+│       ├─ oauth/
+│       └─ notifications/
 │
-├─ web/                      # browser-based user interfaces
+├─ web/
 │
-├─ mobile/                   # mobile applications
-│   └─ android/              # future Android client
+├─ mobile/
 │
 ├─ db/
 │   └─ core/
-│      ├─ design/            # database schema design artifacts
-│      └─ mysql/             # MySQL schema and seed scripts
+│      ├─ design/
+│      └─ mysql/
 │
 └─ docs/
-    ├─ backend-architecture.md
-    └─ images/
 ```
 
 ### Directory Responsibilities
 
-| Directory        | Purpose                                             |
-| ---------------- | --------------------------------------------------- |
-| `db/design`      | Database schema design artifacts                    |
-| `db/mysql`       | MySQL initialization and seed scripts               |
-| `backend/nestjs` | NestJS authentication service                       |
-| `docs`           | Architecture documentation and supporting materials |
+| Directory        | Purpose                                   |
+| ---------------- | ----------------------------------------- |
+| api/core         | Core backend services                     |
+| api/integrations | External system integrations              |
+| web              | Browser-based applications                |
+| mobile           | Mobile applications                       |
+| db/design        | Database design artifacts                 |
+| db/mysql         | MySQL schema and seed scripts             |
+| docs             | Architecture and supporting documentation |
 
-## License
+---
 
-This project is licensed under the MIT License.
+## Architecture Principles
 
-# Versions
+The project is designed around several principles:
 
-Each major milestone is preserved in a dedicated branch so the project
-can be explored version-by-version.
+### Incremental Evolution
 
-| Version | Branch    | Scope                     |
-| ------- | --------- | ------------------------- |
-| v1      | `v1-auth` | Authentication foundation |
+Features are introduced through versioned milestones rather than large releases.
 
-Example:
+Benefits:
 
-```bash
-git checkout v1-auth
-```
+- Easier architectural review
+- Smaller implementation scope
+- Clear progression between versions
 
-## Authentication Foundation (v1)
+### Modular Applications
 
-The first version focuses exclusively on **identity verification**.
+Each application type can evolve independently.
 
-Scope:
+Examples:
 
-- user login
-- JWT cookie authentication
-- MySQL database schema
-- NestJS backend implementation
+- Backend APIs
+- Frontend applications
+- Mobile clients
+- Integration services
 
-No domain features such as tasks or workspaces are included yet.
+### Technology Exploration
 
-This version establishes the **identity layer** that future domain services
-will build upon.
+The repository is designed to support multiple implementations over time.
 
-# Installation
+Potential future additions may include:
 
-The project can be run locally by setting up three components:
+- Additional backend frameworks
+- Additional databases
+- Alternative client applications
+- Integration providers
 
-1. database
-2. backend service
-3. client application (web or mobile)
+---
 
-Each component may support multiple implementations as the project evolves.
+## Components
 
-## 1. Database Setup
+### Backend Services
 
-Database engines are located under the `db/` directory.
+Location:
 
-```
-db/
-  design/
-  mysql/
-```
-
-Currently supported:
-
-| Engine | Directory       |
-| ------ | --------------- |
-| MySQL  | `db\core\mysql` |
-
-### MySQL Setup
-
-Database scripts are located under:
-
-```
-db/core/mysql/init/
-```
-
-Current files:
-
-```
-db/core/mysql/init/
-  schema/
-    install.sql
-    database.sql
-    tables/
-    constraints/
-  seed.sql
-```
-
-**Windows (Command Prompt)**
-
-1. Navigate to the schema directory:
-
-   ```cmd
-   cd db\core\mysql\init\schema
-   ```
-
-2. Start MySQL:
-
-   ```cmd
-   mysql -h 127.0.0.1 -u root -p
-   ```
-
-3. Run schema initialization:
-
-   ```sql
-   source install.sql;
-   ```
-
-4. Run seed script:
-
-   ```sql
-   source ../seed.sql;
-   ```
-
-**Linux / macOS / WSL (bash)**
-
-Run directly from project root:
-
-```bash
-mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/schema/install.sql
-mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/seed.sql
-```
-
-## 2. Backend Service
-
-Backend implementations live in:
-
-```
+```text
 api/core/
 ```
 
 Current implementation:
 
-| Language   | Framework | Directory         |
-| ---------- | --------- | ----------------- |
-| TypeScript | NestJS    | `api/core/nestjs` |
+| Framework | Language   |
+| --------- | ---------- |
+| NestJS    | TypeScript |
 
-### Run NestJS Backend
+Primary responsibilities:
 
-1. **Navigate to the service directory**
+- Authentication
+- Session lifecycle management
+- User identity
+- API foundation
 
-   ```bash
-   cd api/core/nestjs
-   ```
+For detailed backend documentation, see:
 
-2. **Create the environment configuration**
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Edit the `.env` file**
-
-   > Adjust these values according to your local database configuration.
-
-   Update the required credentials:
-
-   ```
-   DB_HOST
-   DB_PORT
-   DB_USER
-   DB_PASSWORD
-   DB_NAME
-   JWT_SECRET
-   ```
-
-4. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-5. **Start the development server**
-
-   ```bash
-   npm run start:dev
-   ```
-
-   The service starts at:
-
-   ```
-   http://localhost:3000
-   ```
-
-## 3. Client Applications
-
-User-facing applications will live under:
-
+```text
+api/core/nestjs/README.md
 ```
+
+### Web Applications
+
+Location:
+
+```text
 web/
+```
+
+Planned responsibilities:
+
+- User authentication
+- Task management UI
+- Workspace management
+- Collaboration workflows
+
+### Mobile Applications
+
+Location:
+
+```text
 mobile/
 ```
 
-Examples of future implementations:
+Planned responsibilities:
 
-| Platform          | Directory        |
-| ----------------- | ---------------- |
-| Web (React / Vue) | `web/`           |
-| Android           | `mobile/android` |
+- Mobile task management
+- Push notifications
+- Mobile collaboration workflows
 
-Client applications are **not included in v1**.
+### Integrations
 
-## Quick Start (v1)
+Location:
 
-For the current version, the minimum setup is:
+```text
+api/integrations/
+```
 
-1. initialize the MySQL database
-2. start the NestJS authentication service
+Examples:
 
-Once running, the backend can be accessed locally for testing.
+- OAuth providers
+- Email delivery
+- Notification services
+- Messaging platforms
 
-# Documentation
+### Database
 
-Additional documentation is available in the `docs/` directory.
+Location:
 
-| Document                  | Description                           |
-| ------------------------- | ------------------------------------- |
-| `backend-architecture.md` | Backend layered architecture overview |
+```text
+db/core/
+```
 
-Architecture documents describe how the system is structured and how
-responsibilities are separated between components.
+Current support:
 
-# Roadmap
+| Database |
+| -------- |
+| MySQL    |
 
-Future versions will expand the system beyond authentication.
+Contains:
 
-Planned areas include:
+- Schema design artifacts
+- Initialization scripts
+- Seed data
 
-- workspaces
-- task management
-- authorization models
-- additional backend implementations (Python, Java)
-- PostgreSQL database support
+---
 
-These features will be introduced incrementally in future versions.
+## Version History
 
-# Purpose of the Project
+### v1.1 — Authentication & Session Lifecycle
 
-This repository is intentionally designed as a **learning-oriented backend system**.
+Scope:
 
-The goals are to demonstrate:
+- JWT access tokens
+- Refresh token rotation
+- Session persistence
+- Logout
+- Logout-all
+- GetMe endpoint
+- Unified error handling
+- Multi-session support
+- Automated testing platform
 
-- clean architecture principles
-- incremental system evolution
-- versioned development workflows
-- backend implementation across multiple technologies
+Architecture:
 
-Rather than implementing a large monolithic application immediately,
-the system evolves through **small, well-defined architectural milestones**.
+- Stateless access tokens
+- Stateful refresh-token sessions
+- Database-backed session management
+
+### v1.0 — Authentication Foundation
+
+Scope:
+
+- User login
+- Password verification
+- JWT access token issuance
+- bcrypt support
+- argon2id support
+- Automated testing
+
+Architecture:
+
+- Stateless authentication
+- Access-token-based identity verification
+
+---
+
+## Getting Started
+
+### Database
+
+Initialize the MySQL database using scripts located under:
+
+```text
+db/core/mysql/
+```
+
+### Backend
+
+Run the NestJS service:
+
+```bash
+cd api/core/nestjs
+npm install
+npm run start:dev
+```
+
+Additional setup instructions are available in:
+
+```text
+api/core/nestjs/README.md
+```
+
+---
+
+## Documentation
+
+Additional architecture and design documents are available under:
+
+```text
+docs/
+```
+
+Examples:
+
+- Architecture documentation
+- Database design notes
+- System diagrams
+
+---
+
+## Purpose
+
+This repository serves as a long-term engineering portfolio focused on:
+
+- Backend architecture
+- Authentication systems
+- Session management
+- Testing strategies
+- System evolution
+- Full-stack application development
+
+The goal is not simply to build a task management application, but to demonstrate how a software platform can evolve through deliberate architectural milestones while maintaining clarity, testability, and maintainability.
