@@ -1,17 +1,32 @@
 # Database
 
-This directory contains the **database design and implementation** for the project.
+## Overview
 
-The goal of this structure is to keep the database **clear, maintainable, and easy to bootstrap**, while also supporting **incremental schema evolution**.
+This directory contains the database design and implementation used by the us.in platform.
 
-It is designed to be understandable by both:
+The structure is designed to support:
 
-- developers working on the application
-- people learning how database-driven systems are structured
+- Clear database organization
+- Bootstrap installation from scratch
+- Incremental schema evolution
+- Multiple database engines
+- Learning and experimentation
 
-# Structure
+The current implementation targets MySQL, while allowing additional database engines to be introduced in the future.
 
-Directory layout:
+---
+
+## Supported Databases
+
+| Database   | Status    |
+| ---------- | --------- |
+| MySQL 8.x  | Supported |
+| MySQL 5.7  | Supported |
+| PostgreSQL | Planned   |
+
+---
+
+## Directory Structure
 
 ```text
 db
@@ -26,211 +41,291 @@ db
       │  │  ├─ install.sql
       │  │  │
       │  │  ├─ tables
-      │  │  │  ├─ users.sql
-      │  │  │  └─ user_credentials.sql
       │  │  │
       │  │  └─ constraints
-      │  │     └─ fk_user_credentials_user.sql
       │  │
       │  ├─ system.sql
       │  └─ seed.sql
       │
       └─ migrations
-         └─ v1_authentication
-            ├─ 260315_01_create_database.sql
-            ├─ 260315_02_create_users.sql
-            ├─ 260315_03_create_user_credentials.sql
-            └─ install.sql
 ```
 
-The database directory is organized into two main parts:
+### Directory Responsibilities
 
-- Design
-- Instance
+| Directory        | Purpose                        |
+| ---------------- | ------------------------------ |
+| design           | Database design artifacts      |
+| mysql/init       | Bootstrap installation scripts |
+| mysql/migrations | Incremental schema updates     |
 
-## Design
+---
 
-Contains the **database design model** used for documentation and visualization.
+## Database Design
 
-These files describe the **conceptual structure of the database** and can be used with tools such as **dbdiagram.io** to generate visual diagrams.
+Location:
 
-## Instance
-
-Contains the **database implementation**.
-
-Currently the project provides an implementation for **MySQL**, but the structure allows additional database engines to be added later (for example PostgreSQL).
-
-The implementation is separated into two main purposes:
-
-- bootstrap installation (`init/`)
-- incremental updates (`migrations/`)
-
-# Bootstrap Installation
-
-The `init` directory contains scripts required to **create a new database from scratch**.
-
-Typical usage:
-
-- first-time installation
-- local development setup
-- automated environment provisioning
-
-Structure example:
-
-```
-init/
-  schema/
-    database.sql
-    install.sql
-
-    tables/
-    constraints/
-
-  system.sql
-  seed.sql
+```text
+core/design/schema.dbml
 ```
 
-## `schema/`
+The database model is maintained using DBML and is fully compatible with dbdiagram.io.
 
-Defines the **database structure**.
+Benefits:
 
-Tables and foreign key constraints are separated to avoid dependency ordering problems.
+- Human-readable schema definition
+- Visual database diagrams
+- Easier schema reviews
+- Documentation support
+- Faster onboarding for visual learners
 
-Example:
+The DBML file can be imported directly into dbdiagram.io to generate an interactive schema diagram.
 
-```
-schema/
-  database.sql
-  install.sql
+This is particularly useful for developers who prefer understanding database relationships visually rather than reading SQL definitions.
 
-  tables/
-    users.sql
-    user_credentials.sql
+The design model should be updated whenever the database schema changes.
 
-  constraints/
-    fk_user_credentials_user.sql
-```
+---
 
-Tables are created first, followed by constraints.
+## Bootstrap Installation
 
-`install.sql` runs the schema scripts in the correct order.
+Bootstrap scripts create a new database from scratch.
 
-## `system.sql`
+Typical use cases:
 
-Contains **system-level records** required for the application to operate.
+- Local development
+- First-time installation
+- Test environments
+- Environment provisioning
 
-Examples may include:
+Installation order:
 
-- system users
-- internal configuration
-- mandatory reference records
-
-## `seed.sql`
-
-Contains **sample or demo data**.
-
-This data is primarily used for:
-
-- development environments
-- testing
-- demonstrations
-
-Seed data should **not be required for production systems**.
-
-## Idempotent Scripts
-
-Data initialization scripts in this repository are written to be **idempotent**, meaning they can be executed multiple times without causing errors or duplicate records.
-
-### MySQL Compatibility
-
-Database scripts are written to work with both **MySQL 5.7 and MySQL 8.x**.
-
-Some scripts use the `VALUES()` function in `ON DUPLICATE KEY UPDATE`.
-This syntax is **deprecated in MySQL 8.0.20+**, which may produce a warning when the script runs.
-
-The warning is expected and can be safely ignored.
-The syntax is intentionally kept to maintain compatibility with older MySQL versions.
-
-MySQL pattern:
-
-```sql
-INSERT ... ON DUPLICATE KEY UPDATE
-```
-
-# Incremental Updates
-
-The `migrations` directory contains **versioned schema changes** applied after the initial installation.
-
-Examples:
-
-```
-migrations/
-  v1_authentication/
-    260315_01_create_database.sql
-    260315_02_create_users.sql
-    260315_03_create_user_credentials.sql
-    install.sql
-```
-
-Migration scripts are executed **in chronological order**.
-
-Rules for migrations:
-
-- migrations should **never be modified after being committed**
-- new schema changes must always be introduced via a new migration file
-
-# Installation Flow
-
-A typical installation process follows this order:
-
-```
+```text
 1. schema/install.sql
 2. system.sql
 3. seed.sql (optional)
 ```
 
-This ensures that:
+### Schema
 
-1. the database structure exists
-2. required system records are present
-3. optional development data can be added
+Location:
 
-# Design Principles
+```text
+core/mysql/init/schema/
+```
 
-This database structure follows several principles:
+Responsibilities:
 
-## Clear separation of concerns
+- Database creation
+- Table creation
+- Foreign key creation
 
-- **design** → conceptual schema
-- **init** → bootstrap installation
-- **migrations** → schema evolution
+Tables and constraints are intentionally separated to avoid dependency-ordering issues.
 
-## Dependency-safe schema installation
+### System Data
 
-Tables and constraints are separated to avoid foreign key ordering issues.
+Location:
 
-## Immutable migrations
+```text
+core/mysql/init/system.sql
+```
 
-Once committed, migration files should never be changed.
+Contains application records required by the system.
 
-## Human-readable structure
+Examples:
 
-Files are organized so that both engineers and learners can understand the database layout.
+- System users
+- Internal configuration
+- Required reference data
 
-# Notes for Contributors
+### Seed Data
+
+Location:
+
+```text
+core/mysql/init/seed.sql
+```
+
+Contains sample records used for:
+
+- Development
+- Testing
+- Demonstrations
+
+Seed data is optional and should not be required in production environments.
+
+---
+
+## Migration Strategy
+
+Location:
+
+```text
+core/mysql/migrations/
+```
+
+Migrations represent incremental database changes applied after initial installation.
+
+Example:
+
+```text
+migrations/
+└─ v1_authentication
+   ├─ 260315_01_create_database.sql
+   ├─ 260315_02_create_users.sql
+   ├─ 260315_03_create_user_credentials.sql
+   └─ install.sql
+```
+
+Migration rules:
+
+- Execute migrations in chronological order
+- Do not modify committed migration files
+- Introduce schema changes using new migration files
+
+This approach provides a clear history of database evolution.
+
+---
+
+## Installing MySQL
+
+### Windows
+
+Recommended:
+
+- MySQL Community Server
+- MySQL Workbench (optional)
+
+Verify installation:
+
+```bash
+mysql --version
+```
+
+Start the service:
+
+```cmd
+net start MySQL80
+```
+
+### Ubuntu / Debian
+
+Install:
+
+```bash
+sudo apt update
+sudo apt install mysql-server
+```
+
+Verify installation:
+
+```bash
+mysql --version
+```
+
+Start MySQL:
+
+```bash
+sudo systemctl start mysql
+```
+
+Check status:
+
+```bash
+sudo systemctl status mysql
+```
+
+### macOS
+
+Using Homebrew:
+
+```bash
+brew install mysql
+```
+
+Start MySQL:
+
+```bash
+brew services start mysql
+```
+
+Verify installation:
+
+```bash
+mysql --version
+```
+
+---
+
+## Initializing the Database
+
+### Windows
+
+Navigate to the schema directory:
+
+```cmd
+cd db\core\mysql\init\schema
+```
+
+Connect to MySQL:
+
+```cmd
+mysql -h 127.0.0.1 -u root -p
+```
+
+Run schema installation:
+
+```sql
+source install.sql;
+```
+
+Run seed data:
+
+```sql
+source ../seed.sql;
+```
+
+### Linux / macOS
+
+Run directly from the project root:
+
+```bash
+mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/schema/install.sql
+mysql -h 127.0.0.1 -u root -p < db/core/mysql/init/seed.sql
+```
+
+---
+
+## Contributor Guidelines
 
 When modifying the database:
 
-1. Update the design model (`design/schema.dbml`) if the schema changes.
-2. Add a new migration script under `migrations/`.
-3. Update the bootstrap schema in `init/schema/` to reflect the latest structure.
+1. Update `design/schema.dbml`
+2. Add a new migration script
+3. Update the bootstrap schema if necessary
+4. Verify installation from a clean database
 
-This ensures that both **new installations** and **existing systems** remain consistent.
+This ensures new installations and existing environments remain consistent.
 
-# Learning Purpose
+---
 
-This repository intentionally uses a **clear and explicit structure** so that people learning backend or database development can see:
+## Design Principles
 
-- how database schemas are organized
-- how migrations work
-- how bootstrap installation differs from incremental updates
+The database structure follows several principles:
+
+### Separation of Concerns
+
+- design → conceptual model
+- init → bootstrap installation
+- migrations → schema evolution
+
+### Dependency-Safe Installation
+
+Tables and constraints are separated to simplify schema installation.
+
+### Immutable Migrations
+
+Committed migrations should never be modified.
+
+### Human-Readable Structure
+
+Directories and scripts are organized to make database evolution easy to understand and maintain.
