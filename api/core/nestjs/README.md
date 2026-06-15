@@ -1,218 +1,309 @@
-# Auth Service — v1
+# NestJS Authentication & Session Management
 
-A focused authentication foundation built with **NestJS**.
+## Overview
 
-This project implements a minimal but production-conscious login system designed to establish **identity as the first architectural boundary of a backend system**.
+A production-conscious authentication service built with NestJS and TypeScript.
 
-The scope is intentionally restricted to authentication only, ensuring clarity of design and avoiding premature feature expansion.
+This project focuses on identity verification, token lifecycle management, session handling, and automated testing. The goal is to demonstrate a clean authentication architecture that can evolve from a simple login system into a session-aware authentication platform.
 
-## Objective
+The authentication model combines stateless access tokens with stateful refresh tokens. Access tokens carry user identity and authorization data without requiring server-side storage, while refresh tokens are persisted and managed through session records to support token rotation, session revocation, and multi-device login.
 
-The purpose of this project is to build a clean authentication layer that:
+The implementation emphasizes:
 
-- Verifies user identity securely
-- Issues JWT access tokens
-- Maintains backward compatibility for password hashing
-- Demonstrates clean architectural separation
-- Avoids feature creep beyond defined scope
+- Secure authentication flows
+- JWT-based access control
+- Refresh token lifecycle management
+- Session revocation
+- Consistent error handling
+- Automated testing across multiple layers
+- Maintainable architecture and test infrastructure
 
-This repository intentionally implements **login authentication only**.
+---
 
-Authorization and domain features are intentionally postponed to future versions.
+## Current Capabilities (v1.1)
 
-## Scope Definition
+### Authentication
 
-Version 1 focuses exclusively on **identity verification**.
-
-### Included
-
-- Username + password login endpoint
-- JWT access token issuance
-- Access token delivered via secure cookie
+- Username and password login
 - Password verification
-- Multiple password hashing algorithms:
-  - `bcrypt` (legacy compatibility)
-  - `argon2id` (modern recommended variant)
+- JWT access token issuance
+- Refresh token issuance
+- GetMe endpoint
 
-- Repository layer separation for:
-  - `users`
-  - `user_credentials`
+### Session Lifecycle
 
-- Automated tests:
-  - unit tests
-  - integration tests
-  - e2e tests
-
-### Explicitly Excluded
-
-The following features are intentionally **not implemented in v1**:
-
-- User registration
-- User profile management
-- Password reset or rotation
-- Role-based authorization
-- OAuth / SSO
-- Multi-factor authentication
+- Refresh token persistence
+- Refresh token rotation
 - Session storage
-- Refresh tokens
+- Multi-session support
+- Logout current session
+- Logout all active sessions
 
-These exclusions keep the project focused on **authentication fundamentals only**.
+### Security
 
-## Authentication Flow
+- JWT access tokens via Authorization Bearer header
+- Refresh tokens via HTTP-only cookie
+- JWT issuer validation
+- JWT audience validation
+- Argon2id password hashing
+- bcrypt compatibility support
+- Config-driven token expiration enforcement
 
-1. Client submits `username` and `password`
-2. System retrieves the corresponding credential record
-3. Password is verified against the stored hash
-4. On successful verification:
-   - JWT access token is generated
-   - Token is returned via an **HTTP-only cookie**
-   - Response body returns minimal identity data:
-     - `user.id`
-     - `user.display_name`
+### Error Handling
 
-No session storage is used.
+- Unified API response structure
+- Centralized error handling
+- Database error mapping for expected and actionable failures
 
-Authentication is **stateless**.
+### Testing Platform
 
-## Password Strategy
+- Shared test bootstrap utilities
+- Login helpers
+- Multi-user test support
+- Multi-session test support
+- User seed records
+- Consistent API response assertions
 
-Passwords are stored as **self-describing hashes**.
+### Test Coverage
 
-Supported formats:
+Authentication flows:
 
-- `$2b$...` → bcrypt
-- `$argon2id$...` → argon2id
+- Login
+- Refresh
+- Logout
+- Logout-all
+- GetMe
 
-During login, the system detects the algorithm automatically based on the hash prefix.
+JWT behavior:
 
-This design provides several benefits:
+- JWT creation
+- Payload mapping
+- Access token validation
+- Auth guard validation
+- TTL correctness
+- Configuration enforcement
 
-- Backward compatibility for legacy systems
-- Safe algorithm upgrades over time
-- No database coupling to specific hashing implementations
+Infrastructure:
 
-## Cookie Access Token
+- Health endpoint
+- Database integration
+- Session persistence
 
-JWT access tokens are returned via **HTTP-only cookies**.
+---
 
-Security considerations:
+## Authentication Architecture
 
-- `HttpOnly` enabled to prevent JavaScript access
-- `Secure` flag enabled automatically in production environments
-- Cookie behavior determined by runtime environment configuration
+### Architecture Summary
 
-This design reduces token exposure compared to storing tokens in browser storage.
+The system uses a hybrid authentication model:
 
-## Database Design
+- Stateless access tokens
+- Stateful refresh tokens
+- Database-backed session management
 
-Core tables used in this version:
+Benefits:
 
-- `users`
-- `user_credentials`
+- Fast authorization checks
+- Reduced database lookups for authenticated requests
+- Session revocation support
+- Refresh token rotation
+- Multi-device session management
 
-Responsibilities are separated:
+### Login Flow
 
-| Table            | Responsibility       |
-| ---------------- | -------------------- |
-| users            | identity information |
-| user_credentials | authentication data  |
+1. Client submits username and password
+2. Password hash is verified
+3. Access token is generated
+4. Refresh token is generated
+5. Session record is created
+6. Tokens are returned to the client
 
-Passwords are never stored in plain text.
+### Access Token
 
-Hash length supports modern algorithms such as **argon2id**.
+Access tokens are transmitted using:
 
-## Database Strategy (MVP Scope)
+- Authorization Bearer header
 
-This project is intentionally scoped as an **early MVP / portfolio demonstration**.
+JWT payload includes:
 
-To keep the focus on authentication architecture and testing structure, the following simplifications are applied:
+- sub
+- username
+- iat
+- exp
+- iss
+- aud
 
-- No migration framework is implemented
-- No automatic schema reset occurs during tests
-- Tests assume a controlled development database with predefined records
-- Schema evolution is managed manually during early development
+Access tokens are intended for API authorization and user identity propagation.
 
-This decision intentionally reduces infrastructure complexity at the current stage.
+### Refresh Token
 
-## Future Improvements
+Refresh tokens are transmitted using:
 
-In a production-ready version, the database layer would likely include:
+- HTTP-only cookie
 
-- migration-based schema management
-- isolated test databases
-- automated schema reset for test runs
-- seed scripts for system records
-- containerized database environments (e.g., Docker)
+Refresh tokens are:
 
-## Project Structure
+- Stored in database
+- Rotated on refresh
+- Revoked on logout
+- Revoked on logout-all
 
-Example high-level structure:
+### Session Storage
 
-```
-api/core/nestjs/
-  src/
-    modules/
-      auth/
-        controllers/
-        services/
-        dto/
-    common/
-      security/
-  test/
-  tests/
+Sessions are persisted to support:
 
-db/
-  design/
-  engines/
-```
+- Refresh token lifecycle management
+- Multi-device login
+- Session revocation
+- Authentication auditing
 
-The `db` directory contains schema design artifacts and database-specific implementations.
+### Password Strategy
 
-# Tech Stack
+Passwords are stored as self-describing hashes.
 
-- NestJS
-- TypeScript
-- MySQL
-- JWT
+Supported algorithms:
+
 - bcrypt
-- argon2 (argon2id variant)
+- argon2id
 
-# Running Locally
+Hash type is automatically detected from the stored value, allowing safe migration between hashing algorithms without schema changes.
 
-## Environment configuration
+---
 
-Create a local environment file from the example configuration:
+## Testing Strategy
+
+The project uses three testing layers.
+
+### Unit Tests
+
+Unit tests focus on isolated business logic.
+
+Characteristics:
+
+- Dependencies mocked using Jest
+- No database access
+- Fast execution
+- Deterministic results
+
+Examples:
+
+- JWT creation
+- Payload mapping
+- Token expiration calculations
+- Service behavior validation
+
+### Integration Tests
+
+Integration tests validate service interaction with infrastructure.
+
+Examples:
+
+- Login flow
+- Refresh flow
+- Session persistence
+- Logout behavior
+- Repository integration
+
+### End-to-End (E2E) Tests
+
+E2E tests validate complete HTTP request lifecycles.
+
+Examples:
+
+- Login endpoint
+- Refresh endpoint
+- Logout endpoint
+- Logout-all endpoint
+- GetMe endpoint
+- Health endpoint
+
+### Test Infrastructure
+
+Shared test utilities provide:
+
+- User seed management
+- Login bootstrap helpers
+- Multi-user scenarios
+- Multi-session scenarios
+- Standardized API assertions
+
+This reduces duplication while improving test readability and maintainability.
+
+---
+
+## Version History
+
+### v1.1 — Authentication & Session Lifecycle
+
+New capabilities introduced:
+
+- Unified error handling
+- Database error mapping
+- Refresh token issuance
+- Refresh token persistence
+- Refresh token rotation
+- Session storage
+- Logout endpoint
+- Logout-all endpoint
+- GetMe endpoint
+- Multi-session support
+- Enhanced test platform
+- Expanded unit, integration, and E2E coverage
+
+Authentication evolved from a stateless access-token model into a hybrid architecture that combines stateless access tokens with stateful refresh-token sessions.
+
+### v1.0 — Authentication Foundation
+
+Initial capabilities:
+
+- Username and password login
+- JWT access token issuance
+- Password verification
+- bcrypt support
+- argon2id support
+- Repository layer separation
+- Unit tests
+- Integration tests
+- E2E tests
+
+Authentication was intentionally limited to identity verification and access token generation.
+
+---
+
+## Running Locally
+
+### Environment Configuration
+
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Adjust values if necessary for your local database environment.
+Adjust values as needed for your local environment.
 
-## Install dependencies
+### Install Dependencies
 
 ```bash
 npm install
 ```
 
-## Run development server
+### Run Development Server
 
 ```bash
 npm run start:dev
 ```
 
-## Health check
+### Build
 
-The service exposes a lightweight health endpoint used to verify that the application is running.
-
+```bash
+npm run build
 ```
+
+### Health Check
+
+```http
 GET /health
-```
-
-Example request:
-
-```
-http://localhost:3000/health
 ```
 
 Example response:
@@ -225,103 +316,38 @@ Example response:
 }
 ```
 
-This endpoint is intentionally simple and is commonly used by:
+### Test Commands
 
-- local development checks
-- CI pipelines
-- load balancers
-- monitoring systems
-
-## Build
-
-```bash
-npm run build
-```
-
-# Testing
-
-The project uses three testing layers:
-
-- **Unit tests** – validate isolated business logic.
-- **Integration tests** – verify service interaction with infrastructure such as the database.
-- **End-to-End (E2E) tests** – validate HTTP endpoints through the running NestJS application.
-
-## Unit Testing Approach
-
-Unit tests focus on **isolated service logic**.
-External dependencies such as repositories, JWT services, or cryptographic utilities are **mocked using Jest**.
-
-This ensures:
-
-- No database connections
-- Fast execution
-- Deterministic behavior
-- Clear verification of business logic
-
-Example dependencies typically mocked:
-
-- `UsersRepository`
-- `UserCredentialsRepository`
-- `JwtService`
-- `PasswordHasherService`
-
-Mocks are created using `jest.fn()` and injected through the **NestJS TestingModule**.
-
-## Run unit tests
+Run unit tests:
 
 ```bash
 npm run test
 ```
 
-## Run integration tests
+Run integration tests:
 
 ```bash
 npm run test:integration
 ```
 
-## Run end-to-end tests
+Run end-to-end tests:
 
 ```bash
 npm run test:e2e
 ```
 
-## Generate test coverage (optional)
+Generate coverage:
 
 ```bash
 npm run test:cov
 ```
 
-## Testing Structure
+## Tech Stack
 
-```text
-src/
-├─ modules/
-│  └─ auth/
-│     └─ services/
-│        ├─ auth.service.ts
-│        └─ auth.service.spec.ts   # unit test (mocked dependencies)
-│
-tests/
-├─ e2e/            # HTTP endpoint tests
-├─ integration/    # service + database tests
-└─ helpers/        # shared test bootstrap utilities
-```
-
-**Note**
-
-- **Unit tests** (`*.spec.ts`) are placed next to the source files they test inside `src/`.
-- **Integration tests** live in `tests/integration/`.
-- **End-to-end (E2E) tests** live in `tests/e2e/`.
-
-# Versioning
-
-This repository currently represents **v1 — Authentication Foundation**.
-
-Future versions will introduce:
-
-- domain services
-- authorization
-- workspace-based access control
-- API expansion
-
-while preserving the authentication architecture established here.
+- NestJS
+- TypeScript
+- MySQL
+- JWT
+- Argon2id
+- bcrypt
+- Jest

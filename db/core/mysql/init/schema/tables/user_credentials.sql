@@ -1,4 +1,4 @@
-CREATE TABLE user_credentials (
+CREATE TABLE IF NOT EXISTS user_credentials (
   id BIGINT NOT NULL AUTO_INCREMENT,
   user_id BIGINT NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
@@ -7,4 +7,4 @@ CREATE TABLE user_credentials (
   UNIQUE KEY uq_user_credentials_user_id (user_id)
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_0900_ai_ci;
+  COLLATE=utf8mb4_unicode_ci;
