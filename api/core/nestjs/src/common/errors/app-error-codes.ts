@@ -1,0 +1,16 @@
+import { HTTP_ERROR_CODES } from './http-error-codes';
+
+export const APP_ERROR_CODES = {
+  // generic
+  INTERNAL_SERVER_ERROR: HTTP_ERROR_CODES.INTERNAL_SERVER_ERROR,
+
+  // validation
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+
+  // auth
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  UNAUTHORIZED: HTTP_ERROR_CODES.UNAUTHORIZED,
+  TOKEN_EXPIRED: 'TOKEN_EXPIRED',
+} as const;
+
+export type AppErrorCode = (typeof APP_ERROR_CODES)[keyof typeof APP_ERROR_CODES];

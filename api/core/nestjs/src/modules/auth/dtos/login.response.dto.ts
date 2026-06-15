@@ -1,4 +1,9 @@
+export class LoginUserDto {
+  id!: string;
+  displayName!: string;
+}
+
 export class LoginResponseDto {
-  id: number;
-  displayName: string;
+  accessToken!: string;
+  user!: LoginUserDto;
 }

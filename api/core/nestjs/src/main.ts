@@ -4,14 +4,37 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { ApiResponseInterceptor } from './common/interceptors/api-response.interceptor';
+import { ConfigService } from '@nestjs/config';
+import { ValidationException } from './common/exceptions/validation.exception';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      exceptionFactory: (errors) => {
+        const details = errors.map((err) => {
+          // use fallback
+          const constraints = err.constraints ? Object.values(err.constraints) : ['Invalid value'];
+
+          return {
+            field: err.property,
+            errors: constraints,
+          };
+        });
+
+        return new ValidationException(details);
+      },
+    }),
+  );
+
   app.useGlobalInterceptors(new ApiResponseInterceptor());
 
-  await app.listen(process.env.PORT ?? 3000);
+  const config = app.get(ConfigService);
+  const port = config.getOrThrow<number>('port');
+  await app.listen(port);
 }
 void bootstrap();

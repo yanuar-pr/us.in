@@ -1,73 +1,98 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { cleanupE2eApp, createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
+import { JwtService } from '@nestjs/jwt';
+import { JwtRuntimeService } from '../../../src/modules/auth/services/jwt-runtime.service';
+import { getData, getError } from '../../helpers/http/assert-response';
+import { USERS } from '../../fixtures/users';
+import { ENDPOINTS } from '../../constants/endpoints';
+import { AUTH } from '../../constants/auth.constants';
+import { APP_ERROR_CODES } from '../../../src/common/errors/app-error-codes';
+import { extractRefreshToken } from '../../helpers/auth/extract-refresh-token';
+import { extractRefreshPayload } from '../../helpers/auth/extract-refresh-payload';
+import { extractAccessPayload } from '../../helpers/auth/extract-access-payload';
+import { addRefreshSessionJti } from '../../helpers/context/test-records';
+import { assertAccessPayload } from '../../helpers/auth/assert-access-payload';
+import { assertRefreshPayload } from '../../helpers/auth/assert-refresh-payload';
 
-describe('Auth', () => {
-  let app: INestApplication;
+describe('Auth Login', () => {
   let httpServer: Server;
+  let jwtService: JwtService;
+  let jwtRuntimeService: JwtRuntimeService;
 
-  // Seed based records
-  const VALID_USERNAME = 'tom';
-  const VALID_PASSWORD = 'tom';
-  const EXPECTED_DISPLAY_NAME = 'Tom';
-
-  const INVALID_PASSWORD = 'wrong-password';
-
-  const ENDPOINT = '/auth/login';
+  const tom = USERS.TOM;
 
   beforeAll(async () => {
-    app = await createTestApp();
-    httpServer = app.getHttpServer() as Server;
+    const e2eApp = await createE2eApp();
+    httpServer = e2eApp.httpServer;
+
+    jwtService = e2eApp.moduleRef.get(JwtService);
+    jwtRuntimeService = e2eApp.moduleRef.get(JwtRuntimeService);
+  });
+
+  afterEach(async () => {
+    await cleanupE2eApp();
   });
 
   afterAll(async () => {
-    await shutdownTestApp(app);
+    await shutdownE2eApp();
   });
 
-  it(`POST ${ENDPOINT} - success`, async () => {
+  it(`POST ${ENDPOINTS.AUTH.LOGIN} - success`, async () => {
     const res = await request(httpServer)
-      .post(ENDPOINT)
+      .post(ENDPOINTS.AUTH.LOGIN)
       .send({
-        username: VALID_USERNAME,
-        password: VALID_PASSWORD,
+        username: tom.username,
+        password: tom.password,
       })
       .expect(HttpStatus.OK);
 
     // ---- Body contract ----
-    expect(res.body).toMatchObject({
-      displayName: EXPECTED_DISPLAY_NAME,
-    });
+    const data = getData(res);
 
-    // ---- Cookie contract ----
-    expect(typeof res.headers).toBe('object');
-    expect(res.headers).not.toBeNull();
+    // access token
+    expect(data).toHaveProperty(AUTH.RESPONSE.ACCESS_TOKEN);
+    expect(typeof data[AUTH.RESPONSE.ACCESS_TOKEN]).toBe('string');
+    const accessToken = data[AUTH.RESPONSE.ACCESS_TOKEN] as string;
 
-    const rawSetCookie: unknown = res.headers['set-cookie'];
-    expect(Array.isArray(rawSetCookie)).toBe(true);
+    // user
+    expect(data).toHaveProperty('user');
+    expect(typeof data['user']).toBe('object');
+    const user = data['user'] as Record<string, unknown>;
 
-    if (!Array.isArray(rawSetCookie)) {
-      return; // stop further unsafe access
-    }
+    expect(user).toHaveProperty('id');
+    expect(typeof user['id']).toBe('string');
 
-    const setCookie = rawSetCookie as string[];
+    expect(user).toHaveProperty('displayName');
+    expect(typeof user['displayName']).toBe('string');
+    expect(user['displayName']).toBe(tom.displayName);
 
-    const authCookie = setCookie.find((c) => c.startsWith('access_token='));
-    expect(authCookie).toBeDefined();
-    expect(authCookie).toContain('HttpOnly');
+    const userId = user['id'] as string;
+
+    // ---- Decode access token ----
+    const accessPayload = extractAccessPayload(accessToken, jwtService);
+    assertAccessPayload(accessPayload, userId, tom.username, jwtRuntimeService);
+
+    // ---- Decode refresh token ----
+    const refreshToken = extractRefreshToken(res);
+
+    const refreshPayload = extractRefreshPayload(refreshToken, jwtService);
+    assertRefreshPayload(refreshPayload, userId, jwtRuntimeService);
+
+    addRefreshSessionJti(refreshPayload.jti);
   });
 
-  it(`POST ${ENDPOINT} - wrong password`, async () => {
+  it(`POST ${ENDPOINTS.AUTH.LOGIN} - wrong password`, async () => {
     const res = await request(httpServer)
-      .post(ENDPOINT)
+      .post(ENDPOINTS.AUTH.LOGIN)
       .send({
-        username: VALID_USERNAME,
-        password: INVALID_PASSWORD,
+        username: tom.username,
+        password: 'wrong-password',
       })
       .expect(HttpStatus.UNAUTHORIZED);
 
-    // ---- Error contract ----
-    expect(res.body).toHaveProperty('statusCode', HttpStatus.UNAUTHORIZED);
-    expect(res.body).toHaveProperty('message');
+    const err = getError(res);
+    expect(err.code).toBe(APP_ERROR_CODES.INVALID_CREDENTIALS);
   });
 });

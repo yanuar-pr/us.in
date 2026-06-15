@@ -1,27 +1,27 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Server } from 'http';
 import request from 'supertest';
-import { createTestApp, shutdownTestApp } from '../../helpers/test-app';
+import { createE2eApp, shutdownE2eApp } from '../../helpers/e2e/e2e-app';
+import { getData } from '../../helpers/http/assert-response';
+import { ENDPOINTS } from '../../constants/endpoints';
 
-describe('Health (e2e)', () => {
-  let app: INestApplication;
+describe('Health', () => {
   let httpServer: Server;
 
-  const ENDPOINT = '/health';
-
   beforeAll(async () => {
-    app = await createTestApp();
-    httpServer = app.getHttpServer() as Server;
+    const e2eApp = await createE2eApp();
+    httpServer = e2eApp.httpServer;
   });
 
   afterAll(async () => {
-    await shutdownTestApp(app);
+    await shutdownE2eApp();
   });
 
-  it(`GET ${ENDPOINT} should return status ok`, async () => {
-    const res = await request(httpServer).get(ENDPOINT).expect(HttpStatus.OK);
+  it(`GET ${ENDPOINTS.SYSTEM.HEALTH} should return status ok`, async () => {
+    const res = await request(httpServer).get(ENDPOINTS.SYSTEM.HEALTH).expect(HttpStatus.OK);
 
-    expect(res.body).toEqual({
+    const data = getData(res);
+    expect(data).toEqual({
       status: 'ok',
     });
   });
